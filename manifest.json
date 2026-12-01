@@ -1,0 +1,9 @@
+{
+  "name": "NEON KATA 3D // OVERDRIVE",
+  "short_name": "Neon Kata 3D",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#070812",
+  "theme_color": "#070812"
+}
