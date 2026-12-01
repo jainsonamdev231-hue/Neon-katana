@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#070812">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>NEON KATA 3D // OVERDRIVE</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js"
+    }
+  }
+  </script>
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+<main id="shell">
+  <div id="viewport" aria-label="Neon Kata 3D fighting arena"></div>
+
+  <header id="hud">
+    <section class="fighter-hud">
+      <div class="topline">
+        <strong id="name1" class="p1name">KAIRO</strong>
+        <span id="rounds1">◇ ◇</span>
+      </div>
+      <div class="bar"><div id="hp1" class="fill hp1"></div></div>
+      <div class="bar energy"><div id="energy1" class="fill energy1"></div></div>
+      <div id="combo1" class="combo p1name"></div>
+    </section>
+
+    <div id="timer">99</div>
+
+    <section class="fighter-hud p2hud">
+      <div class="topline">
+        <span id="rounds2">◇ ◇</span>
+        <strong id="name2" class="p2name">VEX</strong>
+      </div>
+      <div class="bar"><div id="hp2" class="fill hp2"></div></div>
+      <div class="bar energy"><div id="energy2" class="fill energy2"></div></div>
+      <div id="combo2" class="combo p2name"></div>
+    </section>
+  </header>
+
+  <div id="announcement" aria-live="polite"></div>
+  <button id="pauseButton" class="small-button hidden" type="button" aria-label="Pause">Ⅱ</button>
+
+  <section id="touchControls" class="hidden" aria-label="Touch controls">
+    <div class="touch-group">
+      <button data-control="left">◀</button>
+      <button data-control="right">▶</button>
+      <button data-control="jump">▲</button>
+      <button data-control="block">▣</button>
+      <button data-control="dash">»</button>
+    </div>
+    <div class="touch-group">
+      <button data-control="light" class="attack">A</button>
+      <button data-control="heavy" class="attack">B</button>
+      <button data-control="plasma" class="special">P</button>
+      <button data-control="super" class="special">★</button>
+    </div>
+  </section>
+
+  <!-- Main Menu -->
+  <section id="menu" class="overlay active">
+    <div class="panel">
+      <p class="eyebrow">3D CROSS-PLATFORM ARCADE COMBAT</p>
+      <h1>NEON KATA <span>3D</span></h1>
+
+      <div class="roster-bar">
+        <div class="pick-box">
+          <span class="p1name">P1 FIGHTER</span>
+          <button id="pickP1" class="outline">KAIRO (RONIN)</button>
+        </div>
+        <div class="vs-tag">VS</div>
+        <div class="pick-box">
+          <span class="p2name">P2 / AI OPPONENT</span>
+          <button id="pickP2" class="outline">VEX (ASSASSIN)</button>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button id="startAI">1P VS TACTICAL AI</button>
+        <button id="startLocal" class="pink">2P LOCAL VERSUS</button>
+      </div>
+      <div class="button-row">
+        <button id="hostOnline" class="outline">HOST ONLINE</button>
+        <button id="joinOnline" class="outline">JOIN ONLINE</button>
+      </div>
+      <div class="button-row">
+        <button id="difficulty" class="outline">AI: NORMAL</button>
+        <button id="fxToggle" class="outline">3D FX: HIGH</button>
+        <button id="sound" class="outline">SOUND: ON</button>
+      </div>
+
+      <div class="controls">
+        <div>
+          <b class="p1name">PLAYER 1 / GAMEPAD 1</b>
+          <p>A/D Move · W Jump · S Block</p>
+          <p>F Light · G Heavy · H Plasma · R Super · L-Shift Dash</p>
+        </div>
+        <div>
+          <b class="p2name">PLAYER 2 / GAMEPAD 2</b>
+          <p>←/→ Move · ↑ Jump · ↓ Block</p>
+          <p>J Light · K Heavy · L Plasma · U Super · R-Shift Dash</p>
+        </div>
+      </div>
+      <p class="note">Works on Windows, macOS, Linux, Android, iOS &amp; Gamepads. Online uses direct WebRTC peer codes.</p>
+    </div>
+  </section>
+
+  <!-- WebRTC Online Overlay -->
+  <section id="connection" class="overlay">
+    <div class="panel connection-panel">
+      <p class="eyebrow">ONLINE PEER-TO-PEER</p>
+      <h2 id="connectionTitle">CONNECT TO A PLAYER</h2>
+      <p id="connectionHelp">Exchange connection codes privately with your opponent.</p>
+      <label for="localCode">Your code</label>
+      <textarea id="localCode" rows="4" readonly placeholder="Your connection code will appear here"></textarea>
+      <div class="button-row"><button id="copyCode" class="outline">COPY MY CODE</button></div>
+      <label for="remoteCode">Opponent's code</label>
+      <textarea id="remoteCode" rows="4" placeholder="Paste your opponent's code here"></textarea>
+      <div class="button-row">
+        <button id="applyCode">SUBMIT CODE</button>
+        <button id="cancelConnection" class="outline">BACK</button>
+      </div>
+      <p id="connectionStatus" class="note"></p>
+    </div>
+  </section>
+
+  <!-- Game Over -->
+  <section id="gameOver" class="overlay">
+    <div class="panel">
+      <p class="eyebrow">MATCH COMPLETE</p>
+      <h2 id="winner">KAIRO WINS</h2>
+      <div class="button-row">
+        <button id="rematch">REMATCH</button>
+        <button id="mainMenu" class="outline">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pause -->
+  <section id="pauseMenu" class="overlay">
+    <div class="panel">
+      <p class="eyebrow">GAME PAUSED</p>
+      <h2>PAUSED</h2>
+      <div class="button-row">
+        <button id="resume">RESUME</button>
+        <button id="quit" class="outline">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
