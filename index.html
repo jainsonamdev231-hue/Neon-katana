@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#070812">
+  <meta name="theme-color" content="#080408">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>NEON KATA 3D // OVERDRIVE</title>
+  <title>SHADOW WARFARE // ECLIPSE</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
@@ -19,8 +19,9 @@
 </head>
 <body>
 <main id="shell">
-  <div id="viewport" aria-label="Neon Kata 3D fighting arena"></div>
+  <div id="viewport" aria-label="Shadow Warfare 3D Arena"></div>
 
+  <!-- Tactical HUD -->
   <header id="hud">
     <section class="fighter-hud">
       <div class="topline">
@@ -32,7 +33,10 @@
       <div id="combo1" class="combo p1name"></div>
     </section>
 
-    <div id="timer">99</div>
+    <div class="center-hud">
+      <div id="timer">99</div>
+      <div id="fpsCounter" class="fps hidden">60 FPS</div>
+    </div>
 
     <section class="fighter-hud p2hud">
       <div class="topline">
@@ -45,30 +49,59 @@
     </section>
   </header>
 
+  <!-- COD-Style Hitmarker & Round Announcer -->
+  <div id="hitmarker" aria-hidden="true">✕</div>
   <div id="announcement" aria-live="polite"></div>
-  <button id="pauseButton" class="small-button hidden" type="button" aria-label="Pause">Ⅱ</button>
 
-  <section id="touchControls" class="hidden" aria-label="Touch controls">
-    <div class="touch-group">
+  <!-- Quick Top-Right Pause & GOAT Settings Buttons -->
+  <div id="quickBar">
+    <button id="btnSettingsHud" class="small-button" type="button" title="GOAT Settings">⚙</button>
+    <button id="pauseButton" class="small-button" type="button" title="Pause">Ⅱ</button>
+  </div>
+
+  <!-- MODE 1: Clean Corner Touch Controls (Zero Screen Clutter) -->
+  <section id="cornerControls" class="touch-layer hidden" aria-label="Corner touch controls">
+    <div class="corner tl">
+      <button data-control="jump">JUMP</button>
+      <button data-control="block">BLOCK</button>
+    </div>
+    <div class="corner tr">
+      <button data-control="plasma" class="special">WAVE</button>
+      <button data-control="super" class="super">SHADOW</button>
+    </div>
+    <div class="corner bl">
+      <button data-control="left">◀</button>
+      <button data-control="right">▶</button>
+      <button data-control="dash" class="dash">»</button>
+    </div>
+    <div class="corner br">
+      <button data-control="light" class="attack">STRIKE</button>
+      <button data-control="heavy" class="heavy">HEAVY</button>
+    </div>
+  </section>
+
+  <!-- MODE 2: Classic Arcade Touch Pad -->
+  <section id="arcadeControls" class="touch-layer hidden" aria-label="Arcade touch controls">
+    <div class="arcade-group">
       <button data-control="left">◀</button>
       <button data-control="right">▶</button>
       <button data-control="jump">▲</button>
       <button data-control="block">▣</button>
       <button data-control="dash">»</button>
     </div>
-    <div class="touch-group">
+    <div class="arcade-group">
       <button data-control="light" class="attack">A</button>
-      <button data-control="heavy" class="attack">B</button>
+      <button data-control="heavy" class="heavy">B</button>
       <button data-control="plasma" class="special">P</button>
-      <button data-control="super" class="special">★</button>
+      <button data-control="super" class="super">★</button>
     </div>
   </section>
 
   <!-- Main Menu -->
   <section id="menu" class="overlay active">
     <div class="panel">
-      <p class="eyebrow">3D CROSS-PLATFORM ARCADE COMBAT</p>
-      <h1>NEON KATA <span>3D</span></h1>
+      <p class="eyebrow">SHADOW FIGHT × TACTICAL WARFARE 3D</p>
+      <h1>SHADOW <span>WARFARE</span></h1>
 
       <div class="roster-bar">
         <div class="pick-box">
@@ -89,26 +122,58 @@
       <div class="button-row">
         <button id="hostOnline" class="outline">HOST ONLINE</button>
         <button id="joinOnline" class="outline">JOIN ONLINE</button>
-      </div>
-      <div class="button-row">
-        <button id="difficulty" class="outline">AI: NORMAL</button>
-        <button id="fxToggle" class="outline">3D FX: HIGH</button>
-        <button id="sound" class="outline">SOUND: ON</button>
+        <button id="openSettings" class="gold-btn">⚙ GOAT SETTINGS</button>
       </div>
 
-      <div class="controls">
-        <div>
-          <b class="p1name">PLAYER 1 / GAMEPAD 1</b>
-          <p>A/D Move · W Jump · S Block</p>
-          <p>F Light · G Heavy · H Plasma · R Super · L-Shift Dash</p>
+      <p class="note">Optimized for 4GB+ RAM phones, tablets, PC, Mac &amp; Gamepads. Customize controls &amp; graphics in GOAT Settings.</p>
+    </div>
+  </section>
+
+  <!-- GOAT Settings Modal -->
+  <section id="settingsModal" class="overlay">
+    <div class="panel settings-panel">
+      <p class="eyebrow">SYSTEM &amp; CONTROL SUITE</p>
+      <h2>GOAT SETTINGS</h2>
+
+      <div class="settings-grid">
+        <div class="setting-row">
+          <span>Control Mode</span>
+          <button id="setCtrlMode" class="outline">CORNERS</button>
         </div>
-        <div>
-          <b class="p2name">PLAYER 2 / GAMEPAD 2</b>
-          <p>←/→ Move · ↑ Jump · ↓ Block</p>
-          <p>J Light · K Heavy · L Plasma · U Super · R-Shift Dash</p>
+        <div class="setting-row">
+          <span>Graphics (RAM)</span>
+          <button id="setQuality" class="outline">HIGH</button>
+        </div>
+        <div class="setting-row">
+          <span>AI Difficulty</span>
+          <button id="setDifficulty" class="outline">NORMAL</button>
+        </div>
+        <div class="setting-row">
+          <span>Audio &amp; FPS</span>
+          <div class="mini-row">
+            <button id="setSound" class="outline">SFX: ON</button>
+            <button id="setFps" class="outline">FPS: OFF</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Touch Opacity</span>
+          <input id="setOpacity" type="range" min="15" max="100" value="55">
+        </div>
+        <div class="setting-row">
+          <span>Touch Size</span>
+          <input id="setScale" type="range" min="80" max="135" value="100">
         </div>
       </div>
-      <p class="note">Works on Windows, macOS, Linux, Android, iOS &amp; Gamepads. Online uses direct WebRTC peer codes.</p>
+
+      <div class="remap-section">
+        <p class="eyebrow">CUSTOM P1 KEYBINDS (CLICK TO REBIND)</p>
+        <div id="remapGrid" class="remap-grid"></div>
+      </div>
+
+      <div class="button-row">
+        <button id="resetSettings" class="outline">RESET DEFAULTS</button>
+        <button id="closeSettings">SAVE &amp; CLOSE</button>
+      </div>
     </div>
   </section>
 
@@ -146,10 +211,11 @@
   <!-- Pause -->
   <section id="pauseMenu" class="overlay">
     <div class="panel">
-      <p class="eyebrow">GAME PAUSED</p>
+      <p class="eyebrow">TACTICAL PAUSE</p>
       <h2>PAUSED</h2>
       <div class="button-row">
         <button id="resume">RESUME</button>
+        <button id="pauseSettings" class="gold-btn">⚙ GOAT SETTINGS</button>
         <button id="quit" class="outline">MAIN MENU</button>
       </div>
     </div>
