@@ -1,5 +1,7 @@
 // LAYER 1: Global Config, GOAT Settings & Profile Persistence
 
+export const RENDER_SERVER_URL = "https://neon-katana.onrender.com";
+
 export const STORAGE_KEYS = {
   SETTINGS: "shadow_eclipse_settings_v2",
   PROFILE: "shadow_eclipse_profile_v2",
@@ -46,11 +48,10 @@ export const DEFAULT_P2_KEYS = {
 };
 
 export const DEFAULT_SETTINGS = {
-  // Replace this default with your deployed Render URL or set it live in the Online menu
-  serverUrl: "https://neon-katana.onrender.com",
-  ctrlMode: matchMedia("(pointer:coarse)").matches ? "CORNERS" : "OFF", // CORNERS | ARCADE | OFF
-  quality: "HIGH",   // ULTRA | HIGH | LITE (LITE targets 4GB RAM budget phones)
-  difficulty: 1,     // 0.75 EASY | 1 NORMAL | 1.5 HARD | 2 EXPERT
+  serverUrl: RENDER_SERVER_URL,
+  ctrlMode: matchMedia("(pointer:coarse)").matches ? "CORNERS" : "OFF",
+  quality: "HIGH",
+  difficulty: 1,
   sound: true,
   bgm: true,
   showFps: false,
@@ -87,6 +88,7 @@ export function loadSettings() {
     return {
       ...structuredClone(DEFAULT_SETTINGS),
       ...parsed,
+      serverUrl: parsed.serverUrl || RENDER_SERVER_URL,
       p1Keys: { ...DEFAULT_P1_KEYS, ...(parsed.p1Keys || {}) }
     };
   } catch (_) {
@@ -99,8 +101,7 @@ export function saveSettings() {
 }
 
 export function resetSettingsToDefault() {
-  const keepUrl = cfg.serverUrl;
-  Object.assign(cfg, structuredClone(DEFAULT_SETTINGS), { serverUrl: keepUrl });
+  Object.assign(cfg, structuredClone(DEFAULT_SETTINGS));
   saveSettings();
 }
 
