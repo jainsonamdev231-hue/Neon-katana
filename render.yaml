@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: anime-eclipse-server
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: MAX_ROOMS
+        value: "250"
+      - key: RATE_LIMIT_PER_MIN
+        value: "120"
