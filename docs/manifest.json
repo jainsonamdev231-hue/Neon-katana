@@ -1,0 +1,9 @@
+{
+  "name": "SHADOW WARFARE // ANIME ECLIPSE",
+  "short_name": "Shadow Eclipse",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#07040a",
+  "theme_color": "#07040a"
+}
