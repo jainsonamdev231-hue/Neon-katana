@@ -1,9 +1,0 @@
-{
-  "name": "SHADOW WARFARE // APEX EDITION",
-  "short_name": "Shadow Warfare",
-  "start_url": "./index.html",
-  "display": "fullscreen",
-  "orientation": "landscape",
-  "background_color": "#080408",
-  "theme_color": "#080408"
-}
