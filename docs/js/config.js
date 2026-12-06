@@ -47,7 +47,7 @@ export const DEFAULT_P2_KEYS = {
 
 export const DEFAULT_SETTINGS = {
   // Replace this default with your deployed Render URL or set it live in the Online menu
-  serverUrl: "",
+  serverUrl: "https://neon-katana.onrender.com",
   ctrlMode: matchMedia("(pointer:coarse)").matches ? "CORNERS" : "OFF", // CORNERS | ARCADE | OFF
   quality: "HIGH",   // ULTRA | HIGH | LITE (LITE targets 4GB RAM budget phones)
   difficulty: 1,     // 0.75 EASY | 1 NORMAL | 1.5 HARD | 2 EXPERT
