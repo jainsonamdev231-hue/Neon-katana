@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#080408">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>SHADOW WARFARE // ECLIPSE</title>
+  <title>SHADOW WARFARE // APEX EDITION</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js"
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"
     }
   }
   </script>
@@ -20,21 +20,28 @@
 <body>
 <main id="shell">
   <div id="viewport" aria-label="Shadow Warfare 3D Arena"></div>
+  <div id="parryFlash" aria-hidden="true"></div>
 
-  <!-- Tactical HUD -->
+  <!-- AAA Fighting HUD -->
   <header id="hud">
     <section class="fighter-hud">
       <div class="topline">
         <strong id="name1" class="p1name">KAIRO</strong>
         <span id="rounds1">◇ ◇</span>
       </div>
-      <div class="bar"><div id="hp1" class="fill hp1"></div></div>
-      <div class="bar energy"><div id="energy1" class="fill energy1"></div></div>
+      <div class="bar hp-bar">
+        <div id="hp1Trail" class="fill trail"></div>
+        <div id="hp1" class="fill hp1"></div>
+      </div>
+      <div class="bar energy">
+        <div id="energy1" class="fill energy1"></div>
+      </div>
       <div id="combo1" class="combo p1name"></div>
     </section>
 
     <div class="center-hud">
       <div id="timer">99</div>
+      <div id="modeBadge" class="mode-badge">VERSUS</div>
       <div id="fpsCounter" class="fps hidden">60 FPS</div>
     </div>
 
@@ -43,27 +50,33 @@
         <span id="rounds2">◇ ◇</span>
         <strong id="name2" class="p2name">VEX</strong>
       </div>
-      <div class="bar"><div id="hp2" class="fill hp2"></div></div>
-      <div class="bar energy"><div id="energy2" class="fill energy2"></div></div>
+      <div class="bar hp-bar">
+        <div id="hp2Trail" class="fill trail"></div>
+        <div id="hp2" class="fill hp2"></div>
+      </div>
+      <div class="bar energy">
+        <div id="energy2" class="fill energy2"></div>
+      </div>
       <div id="combo2" class="combo p2name"></div>
     </section>
   </header>
 
-  <!-- COD-Style Hitmarker & Round Announcer -->
+  <!-- Tactical Callouts, COD Hitmarker & Announcer -->
   <div id="hitmarker" aria-hidden="true">✕</div>
+  <div id="callout" aria-live="polite"></div>
   <div id="announcement" aria-live="polite"></div>
 
-  <!-- Quick Top-Right Pause & GOAT Settings Buttons -->
+  <!-- Top-Right Quick Bar -->
   <div id="quickBar">
     <button id="btnSettingsHud" class="small-button" type="button" title="GOAT Settings">⚙</button>
     <button id="pauseButton" class="small-button" type="button" title="Pause">Ⅱ</button>
   </div>
 
-  <!-- MODE 1: Clean Corner Touch Controls (Zero Screen Clutter) -->
+  <!-- MODE 1: Clean Corner Touch Controls -->
   <section id="cornerControls" class="touch-layer hidden" aria-label="Corner touch controls">
     <div class="corner tl">
       <button data-control="jump">JUMP</button>
-      <button data-control="block">BLOCK</button>
+      <button data-control="block">PARRY</button>
     </div>
     <div class="corner tr">
       <button data-control="plasma" class="special">WAVE</button>
@@ -100,7 +113,7 @@
   <!-- Main Menu -->
   <section id="menu" class="overlay active">
     <div class="panel">
-      <p class="eyebrow">SHADOW FIGHT × TACTICAL WARFARE 3D</p>
+      <p class="eyebrow">APEX 3D ENGINE · 6 FIGHTERS · 3 ARENAS</p>
       <h1>SHADOW <span>WARFARE</span></h1>
 
       <div class="roster-bar">
@@ -108,31 +121,39 @@
           <span class="p1name">P1 FIGHTER</span>
           <button id="pickP1" class="outline">KAIRO (RONIN)</button>
         </div>
-        <div class="vs-tag">VS</div>
         <div class="pick-box">
-          <span class="p2name">P2 / AI OPPONENT</span>
+          <span class="gold-txt">3D ARENA</span>
+          <button id="pickArena" class="outline">ECLIPSE DOJO</button>
+        </div>
+        <div class="pick-box">
+          <span class="p2name">P2 / AI FOE</span>
           <button id="pickP2" class="outline">VEX (ASSASSIN)</button>
         </div>
       </div>
 
       <div class="button-row">
-        <button id="startAI">1P VS TACTICAL AI</button>
-        <button id="startLocal" class="pink">2P LOCAL VERSUS</button>
+        <button id="startTower">ARCADE TOWER</button>
+        <button id="startAI" class="pink">QUICK VS AI</button>
+        <button id="startSurvival" class="outline">SURVIVAL (<span id="bestWave">0</span>)</button>
       </div>
       <div class="button-row">
-        <button id="hostOnline" class="outline">HOST ONLINE</button>
-        <button id="joinOnline" class="outline">JOIN ONLINE</button>
-        <button id="openSettings" class="gold-btn">⚙ GOAT SETTINGS</button>
+        <button id="startLocal" class="outline">2P LOCAL</button>
+        <button id="startTraining" class="outline">TRAINING</button>
+        <button id="hostOnline" class="outline">HOST P2P</button>
+        <button id="joinOnline" class="outline">JOIN P2P</button>
+      </div>
+      <div class="button-row">
+        <button id="openSettings" class="gold-btn">⚙ GOAT SETTINGS &amp; CONTROLS</button>
       </div>
 
-      <p class="note">Optimized for 4GB+ RAM phones, tablets, PC, Mac &amp; Gamepads. Customize controls &amp; graphics in GOAT Settings.</p>
+      <p class="note">PRO TIPS: Tap Strike 3× for Combo · Block + Strike = Low Sweep · Heavy breaks guards · Tap Block right before impact = PERFECT PARRY!</p>
     </div>
   </section>
 
   <!-- GOAT Settings Modal -->
   <section id="settingsModal" class="overlay">
     <div class="panel settings-panel">
-      <p class="eyebrow">SYSTEM &amp; CONTROL SUITE</p>
+      <p class="eyebrow">PERFORMANCE &amp; CONTROL SUITE</p>
       <h2>GOAT SETTINGS</h2>
 
       <div class="settings-grid">
@@ -152,6 +173,7 @@
           <span>Audio &amp; FPS</span>
           <div class="mini-row">
             <button id="setSound" class="outline">SFX: ON</button>
+            <button id="setBgm" class="outline">BGM: ON</button>
             <button id="setFps" class="outline">FPS: OFF</button>
           </div>
         </div>
@@ -166,7 +188,7 @@
       </div>
 
       <div class="remap-section">
-        <p class="eyebrow">CUSTOM P1 KEYBINDS (CLICK TO REBIND)</p>
+        <p class="eyebrow">CUSTOM P1 KEYBINDS (CLICK ANY ACTION TO REBIND)</p>
         <div id="remapGrid" class="remap-grid"></div>
       </div>
 
@@ -196,13 +218,14 @@
     </div>
   </section>
 
-  <!-- Game Over -->
+  <!-- Game Over / Match Complete -->
   <section id="gameOver" class="overlay">
     <div class="panel">
-      <p class="eyebrow">MATCH COMPLETE</p>
+      <p id="overEyebrow" class="eyebrow">MATCH COMPLETE</p>
       <h2 id="winner">KAIRO WINS</h2>
+      <p id="overStats" class="note"></p>
       <div class="button-row">
-        <button id="rematch">REMATCH</button>
+        <button id="rematch">REMATCH / NEXT</button>
         <button id="mainMenu" class="outline">MAIN MENU</button>
       </div>
     </div>
