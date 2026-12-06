@@ -1,722 +1,487 @@
-// LAYER 2: Full Multiverse Combat Database
-// Loaded strictly after Layer 1 (config.js) via boot-manifest.json
+// LAYER 2: Complete 750+ Anime & Manga Multiverse Database (Zero Omissions)
 
 export const CLASSES = {
-  brawler:      { name: "Brawler",       passive: "+12% Guard Break damage & high stun resistance",   gbBonus: 0.12, energyRate: 1.05, parryBonus: 0 },
-  swordsman:    { name: "Swordsman",     passive: "+15% Slash reach & bleeding crit strikes",         gbBonus: 0.05, energyRate: 1.0,  parryBonus: 2 },
-  sorcerer:     { name: "Sorcerer",      passive: "+22% Energy regeneration & wider Domain radius",   gbBonus: 0.04, energyRate: 1.22, parryBonus: 0 },
-  assassin:     { name: "Assassin",      passive: "+14% Dash distance & lethal counter-hit crits",    gbBonus: 0.0,  energyRate: 1.08, parryBonus: 1 },
-  mastermind:   { name: "Mastermind",    passive: "+4 frames Perfect Parry window & counter damage",  gbBonus: 0.06, energyRate: 1.15, parryBonus: 4 },
-  limitbreaker: { name: "Limit-Breaker", passive: "+20% Heavy impact knockback & armor on charge",    gbBonus: 0.20, energyRate: 0.95, parryBonus: 0 }
+  brawler:      { name: "Brawler",       passive: "+12% Guard Break & stagger resist",        gbBonus: 0.12, energyRate: 1.05, parryBonus: 0 },
+  swordsman:    { name: "Swordsman",     passive: "+15% Slash reach & lethal crits",          gbBonus: 0.05, energyRate: 1.00, parryBonus: 2 },
+  sorcerer:     { name: "Sorcerer",      passive: "+22% Energy charge & Domain power",        gbBonus: 0.04, energyRate: 1.22, parryBonus: 0 },
+  assassin:     { name: "Assassin",      passive: "+14% Dash range & counter crits",          gbBonus: 0.00, energyRate: 1.08, parryBonus: 1 },
+  mastermind:   { name: "Mastermind",    passive: "+4f Perfect Parry window & high counter",  gbBonus: 0.06, energyRate: 1.15, parryBonus: 4 },
+  limitbreaker: { name: "Limit-Breaker", passive: "+20% Heavy knockback & guard shatter",     gbBonus: 0.20, energyRate: 0.95, parryBonus: 0 }
 };
 
-// Mechanical Weakness Tags (If attacker's technique or weapon matches defender's weakTo tag -> 1.25x Weakness Hit!)
 export const WEAKNESS_TAGS = {
   sea_prism: "Sea-Prism / Water",
   soul_cut:  "Soul / Barrier Pierce",
   solar:     "Solar / Purifying Flame",
   taijutsu:  "Pure Physical Rushdown",
-  exhaust:   "Self-Drain / Stamina Burn",
+  exhaust:   "Stamina / Life Drain",
   heavy_cc:  "Guard-Break / Heavy Stagger"
 };
 
-export const FIGHTERS = {
-  // 1. ONE PIECE — HERO (All Gears + Uncontrolled & Partially Controlled Nika)
-  luffy: {
-    id: "luffy",
-    name: "MONKEY D. LUFFY",
-    anime: "One Piece",
-    faction: "hero",
-    classId: "brawler",
-    hat: "strawhat",
-    weaponStyle: "fists",
-    weakTo: "sea_prism",
-    weaknessNote: "Vulnerable to Sea-Prism/Water hits; Gear 4 & Uncontrolled Gear 5 burn energy rapidly.",
-    forms: [
-      {
-        id: "g1", name: "Base (Gear 1)", type: "heroic", control: "full",
-        color: 0xff3b30, aura: 0xff8844, scale: 1.0,
-        stats: { hp: 108, speed: 0.148, jump: 0.44, dmg: 1.0, def: 1.0, crit: 0.12 },
-        drain: 0, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Gum-Gum Pistol",    dmg: 8,  range: 2.8,  tag: "taijutsu" },
-        heavy:    { name: "Gum-Gum Red Hawk",  dmg: 18, range: 3.1,  tag: "solar", guardBreak: true },
-        special:  { name: "Gum-Gum Gatling",   dmg: 15, cost: 25, type: "rush", tag: "taijutsu" },
-        ultimate: { name: "Conqueror's Haki Burst", dmg: 32, cost: 100, type: "aoe", tag: "heavy_cc" }
-      },
-      {
-        id: "g2", name: "Gear 2: Second", type: "heroic", control: "full",
-        color: 0xff5577, aura: 0xffaacc, scale: 1.0,
-        stats: { hp: 108, speed: 0.192, jump: 0.47, dmg: 1.16, def: 0.96, crit: 0.18 },
-        drain: 0.04, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Jet Pistol",        dmg: 9,  range: 3.0,  tag: "taijutsu" },
-        heavy:    { name: "Jet Bazooka",       dmg: 19, range: 3.2,  tag: "taijutsu", guardBreak: true },
-        special:  { name: "Jet Gatling Blitz", dmg: 17, cost: 25, type: "rush", tag: "taijutsu" },
-        ultimate: { name: "Red Roc",           dmg: 36, cost: 100, type: "aoe", tag: "solar" }
-      },
-      {
-        id: "g3", name: "Gear 3: Bone Balloon", type: "heroic", control: "full",
-        color: 0xff9900, aura: 0xffcc44, scale: 1.14,
-        stats: { hp: 120, speed: 0.122, jump: 0.40, dmg: 1.40, def: 1.15, crit: 0.15 },
-        drain: 0.05, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Giant Pistol",      dmg: 12, range: 3.4,  tag: "heavy_cc" },
-        heavy:    { name: "Elephant Gun",      dmg: 24, range: 3.6,  tag: "heavy_cc", guardBreak: true },
-        special:  { name: "Elephant Gatling",  dmg: 20, cost: 25, type: "rush", tag: "heavy_cc" },
-        ultimate: { name: "Grizzly Magnum",    dmg: 40, cost: 100, type: "aoe", tag: "heavy_cc" }
-      },
-      {
-        id: "g4", name: "Gear 4: Bound / Snakeman", type: "heroic", control: "full",
-        color: 0xd91c48, aura: 0x330814, scale: 1.18,
-        stats: { hp: 126, speed: 0.182, jump: 0.50, dmg: 1.52, def: 1.18, crit: 0.22 },
-        drain: 0.14, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Kong Gun",          dmg: 13, range: 3.3,  tag: "taijutsu" },
-        heavy:    { name: "Culverin Ricochet", dmg: 23, range: 4.0,  tag: "taijutsu", guardBreak: true },
-        special:  { name: "Black Mamba",       dmg: 22, cost: 25, type: "rush", tag: "taijutsu" },
-        ultimate: { name: "King Kong Gun",     dmg: 44, cost: 100, type: "aoe", tag: "heavy_cc" }
-      },
-      {
-        id: "g5_wild", name: "Gear 5: Nika (Uncontrolled)", type: "berserk", control: "uncontrolled",
-        color: 0xffffff, aura: 0xe6f7ff, scale: 1.06,
-        stats: { hp: 136, speed: 0.208, jump: 0.54, dmg: 1.76, def: 1.12, crit: 0.30 },
-        drain: 0.26, hpBurn: 0, berserkRate: 0.38,
-        normal:   { name: "Toon Rubber Whip",  dmg: 14, range: 3.8,  tag: "taijutsu" },
-        heavy:    { name: "Giant Stomp",       dmg: 26, range: 3.9,  tag: "heavy_cc", guardBreak: true },
-        special:  { name: "Lightning Bolt Throw", dmg: 24, cost: 25, type: "projectile", tag: "solar" },
-        ultimate: { name: "Wild Drums of Liberation", dmg: 50, cost: 100, type: "domain", domain: "drums", tag: "heavy_cc" }
-      },
-      {
-        id: "g5_ctrl", name: "Gear 5: Sun God (Partial Control)", type: "awakened", control: "partial", unlockChapter: 5,
-        color: 0xfff4c2, aura: 0xffffff, scale: 1.08,
-        stats: { hp: 144, speed: 0.202, jump: 0.52, dmg: 1.90, def: 1.22, crit: 0.34 },
-        drain: 0.15, hpBurn: 0, berserkRate: 0.09,
-        normal:   { name: "Dawn Whip",         dmg: 15, range: 3.9,  tag: "solar" },
-        heavy:    { name: "White Star Gun",    dmg: 28, range: 3.8,  tag: "heavy_cc", guardBreak: true },
-        special:  { name: "Dawn Cymbal",       dmg: 25, cost: 25, type: "aoe", tag: "heavy_cc" },
-        ultimate: { name: "Bajrang Gun",       dmg: 58, cost: 100, type: "domain", domain: "drums", tag: "solar" }
-      }
-    ]
-  },
-
-  // 2. ONE PIECE — SIDE HERO
-  zoro: {
-    id: "zoro",
-    name: "RORONOA ZORO",
-    anime: "One Piece",
-    faction: "side_hero",
-    classId: "swordsman",
-    hat: "bandana",
-    weaponStyle: "dual_katana",
-    weakTo: "heavy_cc",
-    weaknessNote: "King of Hell drains Haki fast if swings miss.",
-    forms: [
-      {
-        id: "santoryu", name: "Three-Sword Style", type: "heroic", control: "full",
-        color: 0x22dd77, aura: 0x116633, scale: 1.02,
-        stats: { hp: 112, speed: 0.156, jump: 0.43, dmg: 1.15, def: 1.05, crit: 0.20 },
-        drain: 0, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Oni Giri",          dmg: 10, range: 3.0,  tag: "soul_cut" },
-        heavy:    { name: "1080 Pound Phoenix",dmg: 20, range: 3.4,  tag: "soul_cut", guardBreak: true },
-        special:  { name: "Dragon Twister",    dmg: 18, cost: 25, type: "projectile", tag: "soul_cut" },
-        ultimate: { name: "Purgatory Onigiri", dmg: 38, cost: 100, type: "rush", tag: "soul_cut" }
-      },
-      {
-        id: "koh", name: "King of Hell (Enma)", type: "awakened", control: "full", unlockChapter: 1,
-        color: 0x3dff8b, aura: 0x9b30ff, scale: 1.05,
-        stats: { hp: 126, speed: 0.178, jump: 0.45, dmg: 1.68, def: 1.12, crit: 0.34 },
-        drain: 0.14, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Hellfire Slash",    dmg: 13, range: 3.3,  tag: "soul_cut" },
-        heavy:    { name: "Dragon Damnation",  dmg: 26, range: 3.7,  tag: "soul_cut", guardBreak: true },
-        special:  { name: "Nine-Sword Ashura", dmg: 24, cost: 25, type: "rush", tag: "soul_cut" },
-        ultimate: { name: "Dead Man's Game",   dmg: 52, cost: 100, type: "domain", domain: "hell", tag: "soul_cut" }
-      }
-    ]
-  },
-
-  // 3. JUJUTSU KAISEN — HERO / GENIUS
-  gojo: {
-    id: "gojo",
-    name: "SATORU GOJO",
-    anime: "Jujutsu Kaisen",
-    faction: "hero",
-    classId: "sorcerer",
-    hat: "blindfold",
-    weaponStyle: "cursed_fists",
-    weakTo: "soul_cut",
-    weaknessNote: "Inverted Spear of Heaven & Soul-Cutting Slashes pierce Infinity.",
-    forms: [
-      {
-        id: "base", name: "Limitless Sorcerer", type: "heroic", control: "full",
-        color: 0x00eaff, aura: 0x66f5ff, scale: 1.02,
-        stats: { hp: 108, speed: 0.166, jump: 0.46, dmg: 1.15, def: 1.16, crit: 0.18 },
-        drain: 0, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Blue-Infused Strike", dmg: 10, range: 2.7, tag: "taijutsu" },
-        heavy:    { name: "Reversal: Red",       dmg: 20, range: 3.4, tag: "heavy_cc", guardBreak: true },
-        special:  { name: "Lapse: Blue Pull",    dmg: 16, cost: 25, type: "projectile", tag: "heavy_cc" },
-        ultimate: { name: "Maximum Output: Blue",dmg: 38, cost: 100, type: "aoe", tag: "heavy_cc" }
-      },
-      {
-        id: "honored", name: "Awakened Honored One", type: "awakened", control: "full",
-        color: 0xc05cff, aura: 0x00eaff, scale: 1.04,
-        stats: { hp: 126, speed: 0.188, jump: 0.50, dmg: 1.62, def: 1.24, crit: 0.28 },
-        drain: 0.12, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Black Flash Combo",   dmg: 13, range: 2.9, tag: "taijutsu" },
-        heavy:    { name: "200% Hollow Purple",  dmg: 27, range: 4.5, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Hollow Purple Orb",   dmg: 24, cost: 25, type: "projectile", tag: "soul_cut" },
-        ultimate: { name: "Domain: Unlimited Void", dmg: 54, cost: 100, type: "domain", domain: "void", tag: "soul_cut" }
-      }
-    ]
-  },
-
-  // 4. JUJUTSU KAISEN — VILLAIN
-  sukuna: {
-    id: "sukuna",
-    name: "RYOMEN SUKUNA",
-    anime: "Jujutsu Kaisen",
-    faction: "villain",
-    classId: "sorcerer",
-    hat: "horns",
-    weaponStyle: "cleave",
-    weakTo: "soul_cut",
-    weaknessNote: "Soul-disrupting strikes interrupt Cursed Technique output.",
-    forms: [
-      {
-        id: "vessel", name: "15-Finger Vessel", type: "villain", control: "full",
-        color: 0xff2244, aura: 0x800018, scale: 1.02,
-        stats: { hp: 114, speed: 0.172, jump: 0.45, dmg: 1.28, def: 1.08, crit: 0.22 },
-        drain: 0, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Cleave Palm",         dmg: 11, range: 2.8, tag: "soul_cut" },
-        heavy:    { name: "Dismantle Web",       dmg: 21, range: 3.6, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Fuga: Flame Arrow",   dmg: 19, cost: 25, type: "projectile", tag: "solar" },
-        ultimate: { name: "Divine Flame Pillar", dmg: 42, cost: 100, type: "aoe", tag: "solar" }
-      },
-      {
-        id: "heian", name: "Heian Era True Form", type: "villain", control: "full",
-        color: 0xff0033, aura: 0x33000a, scale: 1.14,
-        stats: { hp: 140, speed: 0.180, jump: 0.46, dmg: 1.76, def: 1.20, crit: 0.30 },
-        drain: 0.14, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Four-Arm Rend",       dmg: 14, range: 3.1, tag: "soul_cut" },
-        heavy:    { name: "World-Cutting Slash", dmg: 29, range: 4.8, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Kamutoke Lightning",  dmg: 24, cost: 25, type: "projectile", tag: "solar" },
-        ultimate: { name: "Domain: Malevolent Shrine", dmg: 56, cost: 100, type: "domain", domain: "shrine", tag: "soul_cut" }
-      }
-    ]
-  },
-
-  // 5. JUJUTSU KAISEN — SIDE ANTI-HERO
-  toji: {
-    id: "toji",
-    name: "TOJI FUSHIGURO",
-    anime: "Jujutsu Kaisen",
-    faction: "side_hero",
-    classId: "assassin",
-    hat: "none",
-    weaponStyle: "spear",
-    weakTo: "heavy_cc",
-    weaknessNote: "Zero cursed energy—cannot spam ranged waves, relies on pure close-range speed.",
-    forms: [
-      {
-        id: "sorcerer_killer", name: "Heavenly Restriction", type: "heroic", control: "full",
-        color: 0x99aacc, aura: 0x222a3a, scale: 1.03,
-        stats: { hp: 104, speed: 0.205, jump: 0.50, dmg: 1.32, def: 1.02, crit: 0.32 },
-        drain: 0, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Playful Cloud Smash", dmg: 11, range: 3.1, tag: "taijutsu" },
-        heavy:    { name: "Split Soul Katana",   dmg: 23, range: 3.4, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Chain of a Thousand Miles", dmg: 19, cost: 25, type: "projectile", tag: "soul_cut" },
-        ultimate: { name: "Inverted Spear Execution", dmg: 46, cost: 100, type: "rush", tag: "soul_cut" }
-      }
-    ]
-  },
-
-  // 6. DRAGON BALL — HERO (Base -> SSJ -> SSB -> UI Sign -> Mastered UI)
-  goku: {
-    id: "goku",
-    name: "SON GOKU",
-    anime: "Dragon Ball",
-    faction: "hero",
-    classId: "limitbreaker",
-    hat: "spiky",
-    weaponStyle: "ki_fists",
-    weakTo: "exhaust",
-    weaknessNote: "Ultra Instinct burns high energy if attacks miss; drops guard when taunting.",
-    forms: [
-      {
-        id: "base", name: "Base Saiyan", type: "heroic", control: "full",
-        color: 0xff8800, aura: 0xffcc44, scale: 1.0,
-        stats: { hp: 110, speed: 0.158, jump: 0.46, dmg: 1.06, def: 1.04, crit: 0.15 },
-        drain: 0, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Meteor Combination",  dmg: 9,  range: 2.7, tag: "taijutsu" },
-        heavy:    { name: "Dragon Fist Strike",  dmg: 19, range: 3.1, tag: "heavy_cc", guardBreak: true },
-        special:  { name: "Kamehameha",          dmg: 18, cost: 25, type: "projectile", tag: "solar" },
-        ultimate: { name: "Spirit Bomb",         dmg: 40, cost: 100, type: "aoe", tag: "solar" }
-      },
-      {
-        id: "ssj", name: "Super Saiyan", type: "heroic", control: "full",
-        color: 0xffd34d, aura: 0xffee77, scale: 1.01,
-        stats: { hp: 116, speed: 0.178, jump: 0.48, dmg: 1.30, def: 1.08, crit: 0.20 },
-        drain: 0.05, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Golden Flurry",       dmg: 11, range: 2.8, tag: "taijutsu" },
-        heavy:    { name: "Instant Transmission Kick", dmg: 21, range: 3.4, tag: "taijutsu", guardBreak: true },
-        special:  { name: "Super Kamehameha",    dmg: 21, cost: 25, type: "projectile", tag: "solar" },
-        ultimate: { name: "Angry Kamehameha",    dmg: 44, cost: 100, type: "aoe", tag: "solar" }
-      },
-      {
-        id: "ssb", name: "Super Saiyan Blue", type: "heroic", control: "full",
-        color: 0x00b7ff, aura: 0x66e0ff, scale: 1.02,
-        stats: { hp: 124, speed: 0.190, jump: 0.50, dmg: 1.50, def: 1.14, crit: 0.25 },
-        drain: 0.10, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "God Ki Rush",         dmg: 12, range: 2.9, tag: "taijutsu" },
-        heavy:    { name: "Kaioken x20 Smash",   dmg: 24, range: 3.3, tag: "heavy_cc", guardBreak: true },
-        special:  { name: "God Kamehameha",      dmg: 24, cost: 25, type: "projectile", tag: "solar" },
-        ultimate: { name: "Kaioken x20 Finish",  dmg: 48, cost: 100, type: "rush", tag: "solar" }
-      },
-      {
-        id: "ui_sign", name: "Ultra Instinct Sign (Partial)", type: "awakened", control: "partial",
-        color: 0xcceeff, aura: 0x88bbff, scale: 1.02,
-        stats: { hp: 130, speed: 0.206, jump: 0.52, dmg: 1.66, def: 1.20, crit: 0.30 },
-        drain: 0.16, hpBurn: 0, berserkRate: 0.08,
-        normal:   { name: "Autonomous Strike",   dmg: 14, range: 3.0, tag: "taijutsu" },
-        heavy:    { name: "Unspoken Impact",     dmg: 26, range: 3.5, tag: "taijutsu", guardBreak: true },
-        special:  { name: "Sliding Kamehameha",  dmg: 25, cost: 25, type: "projectile", tag: "solar" },
-        ultimate: { name: "Silver Roar",         dmg: 52, cost: 100, type: "aoe", tag: "solar" }
-      },
-      {
-        id: "mui", name: "Mastered Ultra Instinct", type: "awakened", control: "full", unlockChapter: 7,
-        color: 0xffffff, aura: 0xdbeeff, scale: 1.04,
-        stats: { hp: 138, speed: 0.216, jump: 0.54, dmg: 1.88, def: 1.26, crit: 0.36 },
-        drain: 0.18, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Divine Air Fist",     dmg: 15, range: 3.3, tag: "taijutsu" },
-        heavy:    { name: "Supreme Counter",     dmg: 29, range: 3.7, tag: "taijutsu", guardBreak: true },
-        special:  { name: "Divine Kamehameha",   dmg: 27, cost: 25, type: "projectile", tag: "solar" },
-        ultimate: { name: "True UI Avatar",      dmg: 58, cost: 100, type: "domain", domain: "silver", tag: "solar" }
-      }
-    ]
-  },
-
-  // 7. DRAGON BALL — SIDE HERO
-  vegeta: {
-    id: "vegeta",
-    name: "VEGETA",
-    anime: "Dragon Ball",
-    faction: "side_hero",
-    classId: "limitbreaker",
-    hat: "spiky",
-    weaponStyle: "ki_fists",
-    weakTo: "exhaust",
-    weaknessNote: "Ultra Ego takes heavier damage to fuel its destruction multiplier.",
-    forms: [
-      {
-        id: "ssbe", name: "Super Saiyan Blue Evolved", type: "heroic", control: "full",
-        color: 0x1a66ff, aura: 0x6699ff, scale: 0.98,
-        stats: { hp: 118, speed: 0.184, jump: 0.48, dmg: 1.46, def: 1.12, crit: 0.24 },
-        drain: 0.08, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Royal Combo",         dmg: 11, range: 2.8, tag: "taijutsu" },
-        heavy:    { name: "Galick Impact",       dmg: 23, range: 3.3, tag: "heavy_cc", guardBreak: true },
-        special:  { name: "Final Flash",         dmg: 23, cost: 25, type: "projectile", tag: "solar" },
-        ultimate: { name: "Final Explosion",     dmg: 48, cost: 100, type: "aoe", tag: "solar" }
-      },
-      {
-        id: "ue", name: "Ultra Ego (Destruction)", type: "berserk", control: "partial", unlockChapter: 6,
-        color: 0xb44cff, aura: 0x4b0082, scale: 1.02,
-        stats: { hp: 136, speed: 0.194, jump: 0.49, dmg: 1.84, def: 0.92, crit: 0.34 },
-        drain: 0.16, hpBurn: 0, berserkRate: 0.14,
-        normal:   { name: "Hakai Palm",          dmg: 15, range: 3.0, tag: "soul_cut" },
-        heavy:    { name: "Sphere of Destruction", dmg: 28, range: 3.8, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Hakai Barrage",       dmg: 26, cost: 25, type: "projectile", tag: "soul_cut" },
-        ultimate: { name: "God of Destruction Verdict", dmg: 56, cost: 100, type: "domain", domain: "void", tag: "soul_cut" }
-      }
-    ]
-  },
-
-  // 8. NARUTO — HERO (Sage -> Rampage Uncontrolled -> KCM -> Baryon)
-  naruto: {
-    id: "naruto",
-    name: "NARUTO UZUMAKI",
-    anime: "Naruto Shippuden",
-    faction: "hero",
-    classId: "brawler",
-    hat: "headband",
-    weaponStyle: "rasengan",
-    weakTo: "exhaust",
-    weaknessNote: "6-Tails loses control; Baryon Mode constantly burns user HP for supreme power.",
-    forms: [
-      {
-        id: "sage", name: "Sage Mode", type: "heroic", control: "full",
-        color: 0xff8c1a, aura: 0xffaa33, scale: 1.0,
-        stats: { hp: 110, speed: 0.160, jump: 0.46, dmg: 1.10, def: 1.06, crit: 0.18 },
-        drain: 0, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Frog Kumite",         dmg: 9,  range: 2.9, tag: "taijutsu" },
-        heavy:    { name: "Giant Rasengan",      dmg: 20, range: 3.1, tag: "heavy_cc", guardBreak: true },
-        special:  { name: "Rasenshuriken",       dmg: 19, cost: 25, type: "projectile", tag: "soul_cut" },
-        ultimate: { name: "Massive Rasengan Barrage", dmg: 40, cost: 100, type: "rush", tag: "heavy_cc" }
-      },
-      {
-        id: "rampage", name: "Nine-Tails Rampage (Uncontrolled)", type: "berserk", control: "uncontrolled",
-        color: 0xcc0011, aura: 0xff2200, scale: 1.08,
-        stats: { hp: 128, speed: 0.194, jump: 0.50, dmg: 1.62, def: 1.02, crit: 0.28 },
-        drain: 0.22, hpBurn: 0.02, berserkRate: 0.42,
-        normal:   { name: "Chakra Claw Slash",   dmg: 13, range: 3.4, tag: "taijutsu" },
-        heavy:    { name: "Tailed Beast Roar",   dmg: 24, range: 3.8, tag: "heavy_cc", guardBreak: true },
-        special:  { name: "Wild Tailed Beast Ball", dmg: 24, cost: 25, type: "projectile", tag: "heavy_cc" },
-        ultimate: { name: "Unleashed Kurama Beam", dmg: 50, cost: 100, type: "aoe", tag: "solar" }
-      },
-      {
-        id: "kcm", name: "Six Paths Kurama Link", type: "heroic", control: "full",
-        color: 0xffcc00, aura: 0xffe066, scale: 1.02,
-        stats: { hp: 124, speed: 0.188, jump: 0.49, dmg: 1.52, def: 1.16, crit: 0.24 },
-        drain: 0.09, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Truth-Seeking Rod",   dmg: 12, range: 3.1, tag: "soul_cut" },
-        heavy:    { name: "Lava Rasenshuriken",  dmg: 24, range: 3.6, tag: "solar", guardBreak: true },
-        special:  { name: "Tailed Beast Rasenshuriken", dmg: 23, cost: 25, type: "projectile", tag: "solar" },
-        ultimate: { name: "Asura Kurama Avatar", dmg: 50, cost: 100, type: "domain", domain: "solar", tag: "solar" }
-      },
-      {
-        id: "baryon", name: "Baryon Mode", type: "awakened", control: "full", unlockChapter: 6,
-        color: 0xff3300, aura: 0xff6600, scale: 1.04,
-        stats: { hp: 132, speed: 0.220, jump: 0.54, dmg: 1.94, def: 1.18, crit: 0.36 },
-        drain: 0.28, hpBurn: 0.045, berserkRate: 0,
-        normal:   { name: "Life-Drain Strike",   dmg: 16, range: 3.0, tag: "exhaust" },
-        heavy:    { name: "Nuclear Tail Whip",   dmg: 29, range: 3.8, tag: "exhaust", guardBreak: true },
-        special:  { name: "Baryon Blitz",        dmg: 27, cost: 25, type: "rush", tag: "exhaust" },
-        ultimate: { name: "Final Baryon Rasengan", dmg: 58, cost: 100, type: "rush", tag: "exhaust" }
-      }
-    ]
-  },
-
-  // 9. NARUTO — SIDE HERO
-  sasuke: {
-    id: "sasuke",
-    name: "SASUKE UCHIHA",
-    anime: "Naruto Shippuden",
-    faction: "side_hero",
-    classId: "swordsman",
-    hat: "none",
-    weaponStyle: "katana",
-    weakTo: "taijutsu",
-    weaknessNote: "Lower HP pool than brawlers; excels at precision parries and teleports.",
-    forms: [
-      {
-        id: "rinnegan", name: "Rinnegan Shadow Kage", type: "heroic", control: "full",
-        color: 0x7744ff, aura: 0x00ccff, scale: 1.0,
-        stats: { hp: 106, speed: 0.184, jump: 0.48, dmg: 1.34, def: 1.05, crit: 0.26 },
-        drain: 0, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Kusanagi Chidori",    dmg: 11, range: 3.0, tag: "soul_cut" },
-        heavy:    { name: "Amenotejikara Strike",dmg: 22, range: 3.6, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Amaterasu Flame",     dmg: 19, cost: 25, type: "projectile", tag: "solar" },
-        ultimate: { name: "Indra's Arrow",       dmg: 48, cost: 100, type: "domain", domain: "void", tag: "solar" }
-      }
-    ]
-  },
-
-  // 10. NARUTO — VILLAIN / WARLORD
-  madara: {
-    id: "madara",
-    name: "MADARA UCHIHA",
-    anime: "Naruto Shippuden",
-    faction: "villain",
-    classId: "mastermind",
-    hat: "kabuto",
-    weaponStyle: "scythe",
-    weakTo: "taijutsu",
-    weaknessNote: "Pure Taijutsu rushdown bypasses Rinnegan energy absorption.",
-    forms: [
-      {
-        id: "ems", name: "Eternal Mangekyo", type: "villain", control: "full",
-        color: 0x4466ff, aura: 0x2233aa, scale: 1.05,
-        stats: { hp: 120, speed: 0.168, jump: 0.45, dmg: 1.32, def: 1.14, crit: 0.22 },
-        drain: 0, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Gunbai Deflect",      dmg: 11, range: 3.1, tag: "heavy_cc" },
-        heavy:    { name: "Susanoo Twin Blade",  dmg: 23, range: 3.8, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Majestic Destroyer Flame", dmg: 21, cost: 25, type: "projectile", tag: "solar" },
-        ultimate: { name: "Tengai Shinsei (Meteor)", dmg: 46, cost: 100, type: "aoe", tag: "heavy_cc" }
-      },
-      {
-        id: "juubidara", name: "Ten-Tails Jinchuriki", type: "villain", control: "full",
-        color: 0xeeffff, aura: 0xb44cff, scale: 1.08,
-        stats: { hp: 144, speed: 0.194, jump: 0.49, dmg: 1.80, def: 1.24, crit: 0.30 },
-        drain: 0.14, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Limbo Clone Hit",     dmg: 14, range: 3.3, tag: "soul_cut" },
-        heavy:    { name: "Light Fang Cut",      dmg: 28, range: 4.2, tag: "solar", guardBreak: true },
-        special:  { name: "Storm Release Fang",  dmg: 25, cost: 25, type: "projectile", tag: "solar" },
-        ultimate: { name: "Infinite Tsukuyomi",  dmg: 56, cost: 100, type: "domain", domain: "eclipse", tag: "soul_cut" }
-      }
-    ]
-  },
-
-  // 11. BLEACH — HERO (Shikai -> Bankai -> Vasto Lorde Uncontrolled -> True Bankai)
-  ichigo: {
-    id: "ichigo",
-    name: "ICHIGO KUROSAKI",
-    anime: "Bleach",
-    faction: "hero",
-    classId: "swordsman",
-    hat: "none",
-    weaponStyle: "odachi",
-    weakTo: "heavy_cc",
-    weaknessNote: "Vasto Lorde Hollow cannot guard—relentless berserk offense only.",
-    forms: [
-      {
-        id: "shikai", name: "Shikai Zangetsu", type: "heroic", control: "full",
-        color: 0x00d9ff, aura: 0x44eeff, scale: 1.02,
-        stats: { hp: 110, speed: 0.164, jump: 0.46, dmg: 1.14, def: 1.06, crit: 0.18 },
-        drain: 0, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Zangetsu Cleave",     dmg: 10, range: 3.2, tag: "soul_cut" },
-        heavy:    { name: "Heavy Crescent",      dmg: 20, range: 3.5, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Getsuga Tensho",      dmg: 19, cost: 25, type: "projectile", tag: "soul_cut" },
-        ultimate: { name: "Final Getsuga Wave",  dmg: 40, cost: 100, type: "aoe", tag: "soul_cut" }
-      },
-      {
-        id: "bankai", name: "Tensa Zangetsu Bankai", type: "heroic", control: "full",
-        color: 0xff1e42, aura: 0x110008, scale: 1.02,
-        stats: { hp: 118, speed: 0.198, jump: 0.50, dmg: 1.44, def: 1.08, crit: 0.25 },
-        drain: 0.08, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Flash Step Cut",      dmg: 12, range: 3.2, tag: "soul_cut" },
-        heavy:    { name: "Black Getsuga Slash", dmg: 24, range: 3.7, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Black Getsuga Wave",  dmg: 22, cost: 25, type: "projectile", tag: "soul_cut" },
-        ultimate: { name: "Getsuga Jujisho",     dmg: 48, cost: 100, type: "aoe", tag: "soul_cut" }
-      },
-      {
-        id: "vasto", name: "Vasto Lorde (Uncontrolled Hollow)", type: "berserk", control: "uncontrolled",
-        color: 0xffffff, aura: 0xff0022, scale: 1.08,
-        stats: { hp: 134, speed: 0.210, jump: 0.52, dmg: 1.78, def: 1.05, crit: 0.34 },
-        drain: 0.24, hpBurn: 0, berserkRate: 0.45,
-        normal:   { name: "Hollow Rend",         dmg: 14, range: 3.4, tag: "soul_cut" },
-        heavy:    { name: "Sonido Guillotine",   dmg: 27, range: 3.9, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Gran Rey Cero",       dmg: 26, cost: 25, type: "projectile", tag: "soul_cut" },
-        ultimate: { name: "Oblivion Cero",       dmg: 54, cost: 100, type: "domain", domain: "hell", tag: "soul_cut" }
-      },
-      {
-        id: "hos", name: "Horn of Salvation (True Bankai)", type: "awakened", control: "full", unlockChapter: 8,
-        color: 0xffd34d, aura: 0xffffff, scale: 1.06,
-        stats: { hp: 140, speed: 0.206, jump: 0.52, dmg: 1.88, def: 1.22, crit: 0.34 },
-        drain: 0.15, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Twin Blade Dance",    dmg: 15, range: 3.4, tag: "soul_cut" },
-        heavy:    { name: "Gran Rey Getsuga",    dmg: 29, range: 4.2, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Cero Oscuras Getsuga",dmg: 27, cost: 25, type: "projectile", tag: "soul_cut" },
-        ultimate: { name: "Shatter Fate Slash",  dmg: 58, cost: 100, type: "domain", domain: "silver", tag: "soul_cut" }
-      }
-    ]
-  },
-
-  // 12. BLEACH — GENIUS VILLAIN
-  aizen: {
-    id: "aizen",
-    name: "SOSUKE AIZEN",
-    anime: "Bleach",
-    faction: "villain",
-    classId: "mastermind",
-    hat: "none",
-    weaponStyle: "katana",
-    weakTo: "heavy_cc",
-    weaknessNote: "Built around Perfect Parries and Hypnosis counters; slower dash recovery.",
-    forms: [
-      {
-        id: "captain", name: "Kyoka Suigetsu", type: "villain", control: "full",
-        color: 0x9966ff, aura: 0xcc99ff, scale: 1.03,
-        stats: { hp: 114, speed: 0.165, jump: 0.44, dmg: 1.28, def: 1.16, crit: 0.24 },
-        drain: 0, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Illusion Thrust",     dmg: 11, range: 3.1, tag: "soul_cut" },
-        heavy:    { name: "Hado #90: Kurohitsugi", dmg: 23, range: 3.8, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Hado #99: Goryutenmetsu", dmg: 21, cost: 25, type: "projectile", tag: "soul_cut" },
-        ultimate: { name: "Complete Hypnosis",   dmg: 46, cost: 100, type: "domain", domain: "void", tag: "soul_cut" }
-      },
-      {
-        id: "transcendent", name: "Hogyoku Transcendent", type: "villain", control: "full",
-        color: 0xe6ccff, aura: 0x7722ff, scale: 1.08,
-        stats: { hp: 142, speed: 0.190, jump: 0.48, dmg: 1.80, def: 1.26, crit: 0.30 },
-        drain: 0.13, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Transcendent Reiatsu",dmg: 14, range: 3.3, tag: "soul_cut" },
-        heavy:    { name: "Ultrafragor Blast",   dmg: 28, range: 4.4, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Fragor Beam",         dmg: 25, cost: 25, type: "projectile", tag: "soul_cut" },
-        ultimate: { name: "Full Incantation Kurohitsugi", dmg: 56, cost: 100, type: "domain", domain: "void", tag: "soul_cut" }
-      }
-    ]
-  },
-
-  // 13. SOLO LEVELING — HERO / SHADOW MONARCH
-  jinwoo: {
-    id: "jinwoo",
-    name: "SUNG JIN-WOO",
-    anime: "Solo Leveling",
-    faction: "hero",
-    classId: "assassin",
-    hat: "hood",
-    weaponStyle: "daggers",
-    weakTo: "solar",
-    weaknessNote: "Lower base defense before Awakening; Solar/Purifying hits deal extra damage to shadows.",
-    forms: [
-      {
-        id: "hunter", name: "S-Rank Assassin", type: "heroic", control: "full",
-        color: 0x6a4cff, aura: 0x3311aa, scale: 1.0,
-        stats: { hp: 102, speed: 0.190, jump: 0.48, dmg: 1.22, def: 0.98, crit: 0.28 },
-        drain: 0, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Vital Strike",        dmg: 10, range: 2.8, tag: "soul_cut" },
-        heavy:    { name: "Mutilate Blitz",      dmg: 21, range: 3.3, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Dagger Rush",         dmg: 19, cost: 25, type: "projectile", tag: "soul_cut" },
-        ultimate: { name: "Ruler's Authority",   dmg: 42, cost: 100, type: "aoe", tag: "heavy_cc" }
-      },
-      {
-        id: "monarch", name: "Shadow Monarch (ARISE)", type: "awakened", control: "full",
-        color: 0x9b30ff, aura: 0x160033, scale: 1.05,
-        stats: { hp: 132, speed: 0.208, jump: 0.51, dmg: 1.78, def: 1.16, crit: 0.36 },
-        drain: 0.14, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Kamish Fang Slash",   dmg: 14, range: 3.1, tag: "soul_cut" },
-        heavy:    { name: "Igris & Beru Combo",  dmg: 27, range: 4.0, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Shadow Exchange Ambush", dmg: 24, cost: 25, type: "rush", tag: "soul_cut" },
-        ultimate: { name: "Domain of the Monarch (ARISE)", dmg: 56, cost: 100, type: "domain", domain: "monarch", tag: "soul_cut" }
-      }
-    ]
-  },
-
-  // 14. DEMON SLAYER — HERO & UNCONTROLLED VILLAIN FORM
-  tanjiro: {
-    id: "tanjiro",
-    name: "TANJIRO KAMADO",
-    anime: "Demon Slayer",
-    faction: "hero",
-    classId: "swordsman",
-    hat: "kasa",
-    weaponStyle: "katana",
-    weakTo: "solar",
-    weaknessNote: "Demon King Tanjiro is berserk and takes extra damage from Solar / Sun-blade strikes.",
-    forms: [
-      {
-        id: "water", name: "Water Breathing", type: "heroic", control: "full",
-        color: 0x00b7ff, aura: 0x66e0ff, scale: 0.96,
-        stats: { hp: 104, speed: 0.166, jump: 0.46, dmg: 1.08, def: 1.08, crit: 0.18 },
-        drain: 0, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Water Surface Slash", dmg: 9,  range: 2.9, tag: "sea_prism" },
-        heavy:    { name: "Water Wheel",         dmg: 19, range: 3.2, tag: "sea_prism", guardBreak: true },
-        special:  { name: "Striking Tide",       dmg: 17, cost: 25, type: "rush", tag: "sea_prism" },
-        ultimate: { name: "Constant Flux Dragon",dmg: 38, cost: 100, type: "aoe", tag: "sea_prism" }
-      },
-      {
-        id: "sun", name: "Sun Breathing: Hinokami", type: "heroic", control: "full",
-        color: 0xff5500, aura: 0xffaa00, scale: 0.98,
-        stats: { hp: 118, speed: 0.188, jump: 0.49, dmg: 1.50, def: 1.10, crit: 0.26 },
-        drain: 0.10, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Dance (Enbu)",        dmg: 12, range: 3.1, tag: "solar" },
-        heavy:    { name: "Solar Heat Haze",     dmg: 24, range: 3.5, tag: "solar", guardBreak: true },
-        special:  { name: "Dragon Sun Halo Head Dance", dmg: 22, cost: 25, type: "rush", tag: "solar" },
-        ultimate: { name: "Thirteenth Form",     dmg: 48, cost: 100, type: "domain", domain: "solar", tag: "solar" }
-      },
-      {
-        id: "dkt", name: "Demon King Tanjiro (Uncontrolled)", type: "villain", control: "uncontrolled",
-        color: 0xff1144, aura: 0x22000a, scale: 1.04,
-        stats: { hp: 138, speed: 0.198, jump: 0.50, dmg: 1.72, def: 1.18, crit: 0.30 },
-        drain: 0.22, hpBurn: 0, berserkRate: 0.40,
-        normal:   { name: "Blood Tendril Whip",  dmg: 14, range: 3.5, tag: "soul_cut" },
-        heavy:    { name: "Abyssal Claw",        dmg: 26, range: 3.8, tag: "heavy_cc", guardBreak: true },
-        special:  { name: "Crimson Energy Blast",dmg: 24, cost: 25, type: "projectile", tag: "soul_cut" },
-        ultimate: { name: "Progenitor Shockwave",dmg: 52, cost: 100, type: "aoe", tag: "heavy_cc" }
-      }
-    ]
-  },
-
-  // 15. ATTACK ON TITAN — ANTI-HERO / VILLAIN
-  eren: {
-    id: "eren",
-    name: "EREN YEAGER",
-    anime: "Attack on Titan",
-    faction: "villain",
-    classId: "brawler",
-    hat: "hood",
-    weaponStyle: "daggers",
-    weakTo: "soul_cut",
-    weaknessNote: "Titan forms have larger hurtboxes and slower jump recovery.",
-    forms: [
-      {
-        id: "scout", name: "ODM Survey Corps", type: "heroic", control: "full",
-        color: 0x3dff8b, aura: 0x118844, scale: 1.0,
-        stats: { hp: 102, speed: 0.188, jump: 0.52, dmg: 1.12, def: 0.98, crit: 0.22 },
-        drain: 0, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Dual Ultrahard Slash",dmg: 9,  range: 2.9, tag: "soul_cut" },
-        heavy:    { name: "Spinning Nape Cut",   dmg: 20, range: 3.3, tag: "soul_cut", guardBreak: true },
-        special:  { name: "Thunder Spear Volley",dmg: 20, cost: 25, type: "projectile", tag: "heavy_cc" },
-        ultimate: { name: "ODM Omni-Blitz",      dmg: 40, cost: 100, type: "rush", tag: "soul_cut" }
-      },
-      {
-        id: "titan", name: "Attack Titan (Berserk)", type: "berserk", control: "partial",
-        color: 0xff4422, aura: 0xff8800, scale: 1.24,
-        stats: { hp: 150, speed: 0.145, jump: 0.40, dmg: 1.68, def: 1.24, crit: 0.24 },
-        drain: 0.14, hpBurn: 0, berserkRate: 0.18,
-        normal:   { name: "Hardened Knuckle",    dmg: 14, range: 3.5, tag: "heavy_cc" },
-        heavy:    { name: "Warhammer Crystal Spike", dmg: 27, range: 4.2, tag: "heavy_cc", guardBreak: true },
-        special:  { name: "Titan Roar Quake",    dmg: 22, cost: 25, type: "aoe", tag: "heavy_cc" },
-        ultimate: { name: "The Rumbling",        dmg: 54, cost: 100, type: "domain", domain: "eclipse", tag: "heavy_cc" }
-      }
-    ]
-  },
-
-  // 16. ONE-PUNCH MAN — LIMIT-BREAKER
-  saitama: {
-    id: "saitama",
-    name: "SAITAMA",
-    anime: "One-Punch Man",
-    faction: "hero",
-    classId: "limitbreaker",
-    hat: "none",
-    weaponStyle: "fists",
-    weakTo: "exhaust",
-    weaknessNote: "Casual Hero holds back until Serious Mode unlocks; slower energy gain.",
-    forms: [
-      {
-        id: "casual", name: "Casual Hero", type: "heroic", control: "full",
-        color: 0xffd34d, aura: 0xffffff, scale: 1.0,
-        stats: { hp: 130, speed: 0.160, jump: 0.48, dmg: 1.05, def: 1.22, crit: 0.16 },
-        drain: 0, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Normal Punch",        dmg: 10, range: 2.8, tag: "taijutsu" },
-        heavy:    { name: "Consecutive Normal Punches", dmg: 21, range: 3.2, tag: "taijutsu", guardBreak: true },
-        special:  { name: "Serious Sideways Jumps", dmg: 18, cost: 25, type: "rush", tag: "taijutsu" },
-        ultimate: { name: "Serious Table Flip",  dmg: 44, cost: 100, type: "aoe", tag: "heavy_cc" }
-      },
-      {
-        id: "serious", name: "Serious Series", type: "awakened", control: "full", unlockChapter: 10,
-        color: 0xff2200, aura: 0xffcc00, scale: 1.03,
-        stats: { hp: 150, speed: 0.215, jump: 0.56, dmg: 1.98, def: 1.32, crit: 0.35 },
-        drain: 0.22, hpBurn: 0, berserkRate: 0,
-        normal:   { name: "Zero-Limiter Jab",    dmg: 16, range: 3.1, tag: "taijutsu" },
-        heavy:    { name: "Serious Headbutt",    dmg: 30, range: 3.5, tag: "heavy_cc", guardBreak: true },
-        special:  { name: "Omni-Directional Serious Punch", dmg: 28, cost: 25, type: "rush", tag: "taijutsu" },
-        ultimate: { name: "SERIOUS PUNCH",       dmg: 62, cost: 100, type: "domain", domain: "silver", tag: "heavy_cc" }
-      }
-    ]
-  }
-};
-
-// --- 12 Legendary Weapons (Unlocked Exclusively Through Story Chapters) ---
-export const LEGENDARY_WEAPONS = {
-  enma:          { id: "enma",          name: "Enma (Great Grade Blade)",    unlockChapter: 1,  dmgBonus: 0.14, speedBonus: 0,     energyBonus: 0.10, parryBonus: 0, tag: "soul_cut",  color: 0xc05cff, perk: "+14% Damage & Haki Surge" },
-  isoh:          { id: "isoh",          name: "Inverted Spear of Heaven",    unlockChapter: 2,  dmgBonus: 0.12, speedBonus: 0.01,  energyBonus: 0.05, parryBonus: 1, tag: "soul_cut",  guardPierce: true, color: 0x00eaff, perk: "Pierces Guards & Infinity Barriers" },
-  kamish:        { id: "kamish",        name: "Kamish's Wrath Daggers",      unlockChapter: 3,  dmgBonus: 0.15, speedBonus: 0.022, energyBonus: 0.05, parryBonus: 0, tag: "soul_cut",  color: 0x9b30ff, perk: "+Speed & High Assassin Crits" },
-  red_nichirin:  { id: "red_nichirin",  name: "Crimson Sun Nichirin",        unlockChapter: 4,  dmgBonus: 0.16, speedBonus: 0.008, energyBonus: 0.06, parryBonus: 1, tag: "solar",     burnDmg: 3, color: 0xff4411, perk: "Applies Solar Burn on Heavy Hits" },
-  yoru:          { id: "yoru",          name: "Supreme Blade Yoru",          unlockChapter: 5,  dmgBonus: 0.18, speedBonus: 0,     energyBonus: 0.08, parryBonus: 2, tag: "soul_cut",  color: 0x3dff8b, perk: "+18% Slash Power & Extended Reach" },
-  truth_staff:   { id: "truth_staff",   name: "Six Paths Truth-Seeking Rod", unlockChapter: 6,  dmgBonus: 0.16, speedBonus: 0.01,  energyBonus: 0.16, parryBonus: 2, tag: "exhaust",   color: 0xffd34d, perk: "Drains Enemy Shadow Energy on Hit" },
-  kyoka:         { id: "kyoka",         name: "Kyoka Suigetsu",              unlockChapter: 7,  dmgBonus: 0.15, speedBonus: 0.012, energyBonus: 0.12, parryBonus: 6, tag: "soul_cut",  color: 0xe6ccff, perk: "+6 Frames Perfect Parry Window" },
-  zangetsu_true: { id: "zangetsu_true", name: "True Twin Zangetsu",          unlockChapter: 8,  dmgBonus: 0.20, speedBonus: 0.014, energyBonus: 0.18, parryBonus: 2, tag: "soul_cut",  color: 0xffd34d, perk: "+20% Damage & +18% Energy Gain" },
-  sea_prism_rod: { id: "sea_prism_rod", name: "Admiral Sea-Prism Jitte",     unlockChapter: 9,  dmgBonus: 0.15, speedBonus: 0.005, energyBonus: 0.10, parryBonus: 3, tag: "sea_prism", color: 0x00b7ff, perk: "Counters Devil Fruit & Awakened Forms" },
-  eclipse_edge:  { id: "eclipse_edge",  name: "APEX ECLIPSE GODBLADE",       unlockChapter: 10, dmgBonus: 0.24, speedBonus: 0.018, energyBonus: 0.22, parryBonus: 4, tag: "solar",     guardPierce: true, color: 0xffffff, perk: "Final Story Relic: Pierces Guards + Max Surge" },
-  playful_cloud: { id: "playful_cloud", name: "Playful Cloud (3-Section)",   unlockChapter: 2,  dmgBonus: 0.17, speedBonus: 0.012, energyBonus: 0.0,  parryBonus: 0, tag: "taijutsu",  color: 0xff3b30, perk: "Pure Taijutsu Multiplier" },
-  hakai_gauntlet:{ id: "hakai_gauntlet",name: "Destroyer Hakai Gauntlets",   unlockChapter: 7,  dmgBonus: 0.21, speedBonus: 0.006, energyBonus: 0.10, parryBonus: 0, tag: "heavy_cc",  color: 0xb44cff, perk: "Massive Guard-Break Impact" }
-};
-
-// --- 10-Chapter Storyline Campaign (Unlocks Legendary Weapons & Mastered Forms) ---
-export const STORY_CHAPTERS = [
-  { chapter: 1,  title: "CH 1: Wano Eclipse",        enemy: "zoro",    enemyForm: 1, arena: 0, rewardWeapon: "enma",          unlockForm: "zoro:koh",       lore: "Best the King of Hell beneath the Crimson Eclipse to claim Enma." },
-  { chapter: 2,  title: "CH 2: Shibuya Massacre",    enemy: "sukuna",  enemyForm: 1, arena: 1, rewardWeapon: "isoh",          unlockForm: null,             lore: "Survive Malevolent Shrine to forge the Inverted Spear of Heaven." },
-  { chapter: 3,  title: "CH 3: Jeju Shadow Gate",    enemy: "jinwoo",  enemyForm: 1, arena: 2, rewardWeapon: "kamish",        unlockForm: null,             lore: "Overcome the Shadow Monarch's army to claim Kamish's Wrath." },
-  { chapter: 4,  title: "CH 4: Infinity Fortress",   enemy: "tanjiro", enemyForm: 2, arena: 0, rewardWeapon: "red_nichirin",  unlockForm: null,             lore: "Purify Demon King Tanjiro to temper the Crimson Sun Nichirin." },
-  { chapter: 5,  title: "CH 5: Drums of Onigashima", enemy: "luffy",   enemyForm: 4, arena: 1, rewardWeapon: "yoru",          unlockForm: "luffy:g5_ctrl",  lore: "Tame Uncontrolled Gear 5 Nika to unlock Partial Control & Yoru." },
-  { chapter: 6,  title: "CH 6: Fourth Great War",    enemy: "madara",  enemyForm: 1, arena: 2, rewardWeapon: "truth_staff",   unlockForm: "naruto:baryon",  lore: "Shatter Infinite Tsukuyomi to unlock Baryon Mode & Ultra Ego." },
-  { chapter: 7,  title: "CH 7: Hueco Hypnosis",      enemy: "aizen",   enemyForm: 1, arena: 0, rewardWeapon: "kyoka",         unlockForm: "goku:mui",       lore: "See past Complete Hypnosis to unlock Mastered Ultra Instinct." },
-  { chapter: 8,  title: "CH 8: Thousand-Year Blood", enemy: "ichigo",  enemyForm: 2, arena: 1, rewardWeapon: "zangetsu_true", unlockForm: "ichigo:hos",     lore: "Subdue Vasto Lorde Hollow to forge True Twin Zangetsu." },
-  { chapter: 9,  title: "CH 9: The Rumbling Wall",   enemy: "eren",    enemyForm: 1, arena: 2, rewardWeapon: "sea_prism_rod", unlockForm: null,             lore: "Halt the Attack Titan's rampage to claim the Admiral Jitte." },
-  { chapter: 10, title: "CH 10: Limitless Apex",     enemy: "saitama", enemyForm: 1, arena: 0, rewardWeapon: "eclipse_edge",  unlockForm: "saitama:serious",lore: "Endure Serious Series in the final singularity to claim the Apex Godblade." }
+export const UNIVERSES = [
+  "ALL", "Dragon Ball", "Naruto & Boruto", "One Piece", "Jujutsu Kaisen",
+  "Bleach", "Demon Slayer", "My Hero Academia", "One-Punch Man",
+  "Hunter x Hunter", "Attack on Titan", "Black Clover", "Solo Leveling", "Chainsaw Man"
 ];
 
-// --- 5 Hidden Secret Arts Combos (Input sequence within 1.5s triggers Secret Finisher) ---
+// All 750 requested characters & forms (plus explicit Gear 5 Controlled & Uncontrolled)
+const RAW_CATALOG = [
+  // 1 - 211: DRAGON BALL
+  "Son Goku","Great Ape Goku","Kaioken Goku","False Super Saiyan Goku","Super Saiyan Goku",
+  "Super Saiyan Grade 2 Goku","Super Saiyan Grade 3 Goku","Full Power Super Saiyan Goku","Super Kaioken Goku","Super Saiyan 2 Goku",
+  "Super Saiyan 3 Goku","Golden Great Ape Goku","Super Saiyan 4 Goku","Super Full Power Saiyan 4 Goku","Super Saiyan God Goku",
+  "Super Saiyan Blue Goku","Super Saiyan Blue Kaioken Goku","Perfected Super Saiyan Blue Goku","Ultra Instinct Sign Goku","Mastered Ultra Instinct Goku",
+  "True Ultra Instinct Goku","Vegeta","Great Ape Vegeta","Super Saiyan Vegeta","Super Vegeta",
+  "Super Saiyan 2 Vegeta","Majin Vegeta","Super Saiyan 4 Vegeta","Super Saiyan God Vegeta","Super Saiyan Blue Vegeta",
+  "Super Saiyan Blue Evolved Vegeta","Ultra Ego Vegeta","Son Gohan","Great Ape Gohan","Potential Unleashed Gohan",
+  "Super Saiyan Gohan","Super Saiyan 2 Gohan","Ultimate Gohan","Gohan Beast","Future Gohan",
+  "Super Saiyan Future Gohan","Son Goten","Super Saiyan Goten","Trunks","Super Saiyan Trunks",
+  "Future Trunks","Super Saiyan Future Trunks","Super Trunks","Super Saiyan 2 Future Trunks","Super Saiyan Rage Trunks",
+  "Gotenks","Super Saiyan Gotenks","Super Saiyan 3 Gotenks","Vegito","Super Vegito",
+  "Super Saiyan Blue Vegito","Gogeta","Super Gogeta","Super Saiyan 4 Gogeta","Super Saiyan Blue Gogeta",
+  "Piccolo","Fused with Nail Piccolo","Fused with Kami Piccolo","Potential Unleashed Piccolo","Orange Piccolo",
+  "Giant Orange Piccolo","Broly (Z)","Restrained Super Saiyan Broly (Z)","Legendary Super Saiyan Broly (Z)","Bio-Broly",
+  "Broly (Super)","Wrathful Broly","Super Saiyan Broly (Super)","Full Power Super Saiyan Broly (Super)","Controlled Super Saiyan Broly",
+  "Bardock","Great Ape Bardock","Super Saiyan Bardock","Gine","Raditz",
+  "Nappa","Turles","Lord Slug","Giant Lord Slug","Frieza",
+  "First Form Frieza","Second Form Frieza","Third Form Frieza","Final Form Frieza","100% Full Power Frieza",
+  "Mecha Frieza","Golden Frieza","True Golden Frieza","Black Frieza","King Cold",
+  "Cooler","Final Form Cooler","Meta-Cooler","Captain Ginyu","Recoome",
+  "Burter","Jeice","Guldo","Zarbon","Monster Form Zarbon",
+  "Dodoria","Android 16","Android 17","Super 17","Android 18",
+  "Android 19","Dr. Gero","Android 13","Super Android 13","Android 21",
+  "Majin Android 21","Cell","Imperfect Cell","Semi-Perfect Cell","Perfect Cell",
+  "Super Perfect Cell","Cell Max","Majin Buu","Evil Buu","Super Buu",
+  "Buutenks","Buucolo","Buuhan","Kid Buu","Dabura",
+  "Babidi","Janemba","Super Janemba","Hirudegarn","Tapion",
+  "Pikkon","Beerus","Whis","Champa","Vados",
+  "Jiren","Full Power Jiren","Toppo","God of Destruction Toppo","Dyspo",
+  "Super Maximum Light Speed Mode Dyspo","Hit","Pure Progress Hit","Cabba","Super Saiyan 2 Cabba",
+  "Caulifla","Super Saiyan 2 Caulifla","Kale","Berserker Super Saiyan Kale","Controlled Super Saiyan Kale",
+  "Kefla","Super Saiyan 2 Kefla","Ribrianne","Anilaza","Zamasu",
+  "Goku Black","Super Saiyan Goku Black","Super Saiyan Rose Goku Black","Fused Zamasu","Half-Corrupted Fused Zamasu",
+  "Infinite Zamasu","Moro","Old Moro","Prime Moro","Moro-73",
+  "Angel Moro","Merus","Granolah","Awakened Right Eye Granolah","Gas",
+  "Unleashed Instinct Gas","Awakened Gas","Aged Gas","Baby","Baby Vegeta",
+  "Super Baby 1","Super Baby 2","Golden Great Ape Baby","General Rilldo","Hyper Meta-Rilldo",
+  "Nuova Shenron","Eis Shenron","Syn Shenron","Omega Shenron","Pan",
+  "Uub","Majuub","Krillin","Tien Shinhan","Yamcha",
+  "Master Roshi","Max Power Master Roshi","Chiaotzu","Yajirobe","Videl",
+  "Hercule Satan","Hearts","Super Hearts","Cumber","Golden Cooler",
+  "Crimson-Masked Saiyan","Super Saiyan Rose 3 Goku Black","Super Saiyan 4 Limit Breaker Goku","Super Saiyan 4 Limit Breaker Vegeta","Fu",
+  "Dark King Fu",
+  // 212 - 387: NARUTO & BORUTO
+  "Naruto Uzumaki","One-Tailed Naruto","Four-Tailed Naruto","Six-Tailed Naruto","Sage Mode Naruto",
+  "Nine-Tails Chakra Mode Naruto","Kurama Mode Naruto","Bijuu Sage Mode Naruto","Six Paths Sage Mode Naruto","Asura Kurama Mode Naruto",
+  "Baryon Mode Naruto","Sasuke Uchiha","Curse Mark Level 1 Sasuke","Curse Mark Level 2 Sasuke","Hebi Sasuke",
+  "Mangekyo Sharingan Sasuke","Eternal Mangekyo Sharingan Sasuke","Rinnegan Sasuke","Indra Susanoo Sasuke","Sakura Haruno",
+  "Hundred Healings Sakura","Kakashi Hatake","Mangekyo Sharingan Kakashi","Double Mangekyo Sharingan Kakashi","Hokage Kakashi",
+  "Sai","Yamato","Itachi Uchiha","Armored Susanoo Itachi","Edo Tensei Itachi",
+  "Madara Uchiha","Eternal Mangekyo Madara","Perfect Susanoo Madara","Edo Tensei Madara","Rinne Rebirth Madara",
+  "One-Eyed Ten-Tails Madara","Dual Rinnegan Ten-Tails Madara","Three-Eyed Madara","Obito Uchiha","Tobi",
+  "White Mask Obito","Ten-Tails Obito","Double Mangekyo Obito","Pain","Deva Path Pain",
+  "Nagato","Edo Tensei Nagato","Konan","Kisame Hoshigaki","Samehada Fusion Kisame",
+  "Deidara","C4 Karura Deidara","Sasori","Hiruko Sasori","True Body Sasori",
+  "Hidan","Jashin Ritual Hidan","Kakuzu","Earth Grudge Fear Kakuzu","Zetsu",
+  "Black Zetsu","White Zetsu","Orochimaru","Eight-Headed Serpent Orochimaru","Jiraiya",
+  "Sage Mode Jiraiya","Tsunade","Hundred Healings Tsunade","Hashirama Senju","Sage Mode Hashirama",
+  "Tobirama Senju","Hiruzen Sarutobi","Minato Namikaze","Sage Mode Minato","Nine-Tails Chakra Mode Minato",
+  "Kushina Uzumaki","Rock Lee","Sixth Gate Rock Lee","Might Guy","Seventh Gate Guy",
+  "Eighth Gate Guy","Neji Hyuga","Hinata Hyuga","Tenten","Shikamaru Nara",
+  "Choji Akimichi","Butterfly Mode Choji","Ino Yamanaka","Asuma Sarutobi","Kiba Inuzuka",
+  "Akamaru","Shino Aburame","Kurenai Yuhi","Gaara","Partial Shukaku Gaara",
+  "Kankuro","Temari","Chiyo","Killer Bee","Eight-Tails Mode Killer Bee",
+  "Fourth Raikage Ay","Third Raikage Ay","Darui","Onoki","Mu",
+  "Mei Terumi","Gengetsu Hozuki","Zabuza Momochi","Haku","Kimimaro",
+  "Curse Mark Level 2 Kimimaro","Jugo","Suigetsu Hozuki","Karin","Kabuto Yakushi",
+  "Snake Sage Kabuto","Danzo Shimura","Izanagi Danzo","Hanzo","Mifune",
+  "Shisui Uchiha","Fugaku Uchiha","Izuna Uchiha","Indra Otsutsuki","Asura Otsutsuki",
+  "Hagoromo Otsutsuki","Hamura Otsutsuki","Kaguya Otsutsuki","Rabbit Goddess Kaguya","Toneri Otsutsuki",
+  "Tenseigan Chakra Mode Toneri","Menma Uzumaki","Boruto Uzumaki","Karma Boruto","Borushiki",
+  "True Essence Karma Boruto","Timeskip Boruto (Two Blue Vortex)","Himawari Uzumaki","Nine-Tails Chakra Himawari","Sarada Uchiha",
+  "Mangekyo Sharingan Sarada","Mitsuki","Sage Mode Mitsuki","Kawaki","Karma Kawaki",
+  "Isshiki Karma Kawaki","Timeskip Kawaki","Shikadai Nara","Inojin Yamanaka","Chocho Akimichi",
+  "Metal Lee","Konohamaru Sarutobi","Shinki","Mirai Sarutobi","Momoshiki Otsutsuki",
+  "Fused Momoshiki","Kinshiki Otsutsuki","Urashiki Otsutsuki","Transformed Urashiki","Jigen",
+  "Karma Stage 2 Jigen","Isshiki Otsutsuki","Kashin Koji","Sage Mode Kashin Koji","Delta",
+  "Boro","Monster Form Boro","Code","White Karma Code","Limiters Removed Code",
+  "Eida","Daemon","Jura","Hidari","Matsuri",
+  "Mamushi",
+  // 388 - 560: ONE PIECE (Including Controlled & Uncontrolled Gear 5)
+  "Monkey D. Luffy","Gear Second Luffy","Gear Third Luffy","Nightmare Luffy","Gear Fourth Boundman Luffy",
+  "Gear Fourth Tankman Luffy","Gear Fourth Snakeman Luffy","Gear Fifth Luffy (Uncontrolled)","Gear Fifth Luffy (Controlled · Reality Bend)","Roronoa Zoro",
+  "Asura Zoro","King of Hell Zoro","Vinsmoke Sanji","Diable Jambe Sanji","Raid Suit Stealth Black Sanji",
+  "Ifrit Jambe Sanji","Nami","Zeus Tempo Nami","Usopp","Sogeking",
+  "God Usopp","Tony Tony Chopper","Heavy Point Chopper","Guard Point Chopper","Kung Fu Point Chopper",
+  "Monster Point Chopper","Nico Robin","Demonio Fleur Robin","Franky","General Franky",
+  "Brook","Soul King Brook","Jinbe","Portgas D. Ace","Sabo",
+  "Flame Emperor Sabo","Monkey D. Dragon","Monkey D. Garp","Gol D. Roger","Silvers Rayleigh",
+  "Scopper Gaban","Kozuki Oden","Shanks","Benn Beckman","Lucky Roux",
+  "Yasopp","Whitebeard","Marco","Phoenix Form Marco","Jozu",
+  "Vista","Kaido","Dragon Form Kaido","Hybrid Form Kaido","Drunken Dragon Bagua Kaido",
+  "Flaming Drum Dragon Kaido","Big Mom","Bigger Mom","Charlotte Katakuri","Charlotte Smoothie",
+  "Charlotte Cracker","Charlotte Perospero","King","Pteranodon Form King","Flame-Off King",
+  "Queen","Brachiosaurus Form Queen","Jack","Mammoth Form Jack","Ulti",
+  "Page One","Who's-Who","Black Maria","Sasaki","X Drake",
+  "Blackbeard","Dual Devil Fruit Blackbeard","Shiryu","Van Augur","Jesus Burgess",
+  "Lafitte","Doc Q","Kuzan (Blackbeard Pirates)","Trafalgar D. Water Law","Awakened Law",
+  "Eustass Kid","Awakened Kid","Killer","Yamato","Hybrid Form Yamato",
+  "Kin'emon","Denjiro","Ashura Doji","Kawamatsu","Inuarashi",
+  "Sulong Inuarashi","Nekomamushi","Sulong Nekomamushi","Carrot","Sulong Carrot",
+  "Kozuki Momonosuke","Adult Dragon Momonosuke","Dracule Mihawk","Crocodile","Donquixote Doflamingo",
+  "Awakened Doflamingo","Boa Hancock","Bartholomew Kuma","Gecko Moria","Shadow's Asgard Moria",
+  "Buggy","Edward Weevil","Rob Lucci","Leopard Hybrid Lucci","Awakened Rob Lucci",
+  "Kaku","Awakened Kaku","Jabra","Enel","Amaru Enel",
+  "Akainu","Aokiji","Kizaru","Fujitora","Ryokugyu",
+  "Sengoku","Buddha Form Sengoku","Smoker","Tashigi","Koby",
+  "Helmeppo","Magellan","Venom Demon Magellan","Shirahoshi","Bartolomeo",
+  "Cavendish","Hakuba","Don Chinjao","Sai","Capone Bege",
+  "Big Father Bege","Jewelry Bonney","Distorted Future Nika Bonney","Basil Hawkins","Scratchmen Apoo",
+  "Urouge","Caesar Clown","Vergo","Monet","Pica",
+  "Vinsmoke Judge","Vinsmoke Reiju","Vinsmoke Ichiji","Vinsmoke Niji","Vinsmoke Yonji",
+  "Stussy","S-Hawk","S-Snake","S-Shark","S-Bear",
+  "Saint Jaygarcia Saturn","Demon Spider Saturn","Saint Marcus Mars","Saint Topman Warcury","Saint Ethanbaron V. Nusjuro",
+  "Saint Shepherd Ju Peter","Figarland Garling","Imu","Rocks D. Xebec","Shiki",
+  "Zephyr","Douglas Bullet","Uta","Tot Musica Uta",
+  // 561 - 649: JUJUTSU KAISEN
+  "Yuji Itadori","Sukuna Vessel Yuji","Awakened Yuji Itadori","Megumi Fushiguro","Chimera Shadow Garden Megumi",
+  "Nobara Kugisaki","Satoru Gojo","Awakened Teen Gojo","Adult Satoru Gojo","Yuta Okkotsu",
+  "Rika Manifested Yuta","Yujo (Yuta in Gojo's Body)","Maki Zenin","Fully Awakened Maki Zenin","Toge Inumaki",
+  "Panda","Gorilla Mode Panda","Triceratops Mode Panda","Kinji Hakari","Jackpot Hakari",
+  "Kirara Hoshi","Kento Nanami","Overtime Nanami","Aoi Todo","Vibraslap Todo",
+  "Mai Zenin","Kasumi Miwa","Kokichi Muta","Ultimate Mechamaru","Noritoshi Kamo",
+  "Momo Nishimiya","Mei Mei","Ui Ui","Yuki Tsukumo","Garuda Yuki",
+  "Masamichi Yaga","Yoshinobu Gakuganji","Utahime Iori","Takuma Ino","Atsuya Kusakabe",
+  "Hiromi Higuruma","Fumihiko Takaba","Hajime Kashimo","Mythical Beast Amber Kashimo","Ryu Ishigori",
+  "Takako Uro","Hana Kurusu","Angel","Yorozu","Bug Armor Yorozu",
+  "Ryomen Sukuna","3-Finger Sukuna","15-Finger Sukuna","Meguna","Ten Shadows Meguna",
+  "True Form Heian Era Sukuna","Suguru Geto","Kenjaku","Kaori Itadori","Mahito",
+  "Instant Spirit Body of Distorted Killing Mahito","Jogo","Hanami","Dagon","Choso",
+  "Eso","Kechizu","Uraume","Toji Fushiguro","Edo Tensei Toji Fushiguro",
+  "Naobito Zenin","Naoya Zenin","Cursed Spirit Naoya","Jinichi Zenin","Ogi Zenin",
+  "Rika Orimoto","Queen of Curses Rika","Mahoraga","Merged Beast Agito","Finger Bearer",
+  "Smallpox Deity","Kurourushi","Dhruv Lakdawalla","Reggie Star","Miguel Oduol",
+  "Larue","Haruta Shigemo","Juzo Kumiya","Tengen",
+  // 650 - 682: BLEACH
+  "Ichigo Kurosaki","Shikai Ichigo","Bankai Ichigo","Hollow Mask Ichigo","Vasto Lorde Ichigo",
+  "Dangai Ichigo","Final Getsuga Tensho Mugetsu Ichigo","Fullbring Ichigo","True Shikai Ichigo","Horn of Salvation Ichigo",
+  "True Bankai Ichigo","Sosuke Aizen","Chrysalis Aizen","Mullet Aizen","Butterfly Aizen",
+  "Monster Form Aizen","Muken Chair Aizen","Yhwach","Almighty Yhwach","Soul King Yhwach",
+  "Yamamoto Genryusai","Zanka no Tachi Yamamoto","Kenpachi Zaraki","Shikai Kenpachi","Bankai Kenpachi",
+  "Byakuya Kuchiki","Rukia Kuchiki","Bankai Rukia","Toshiro Hitsugaya","Adult Form Toshiro",
+  "Ulquiorra Cifer","Segunda Etapa Ulquiorra","Grimmjow Jaegerjaquez",
+  // 683 - 696: DEMON SLAYER
+  "Tanjiro Kamado","Demon King Tanjiro","Nezuko Kamado","Awakened Demon Nezuko","Zenitsu Agatsuma",
+  "Inosuke Hashibira","Kyojuro Rengoku","Tengen Uzui","Gyomei Himejima","Muzan Kibutsuji",
+  "Combat Form Muzan","Kokushibo","Akaza","Yoriichi Tsugikuni",
+  // 697 - 711: MY HERO ACADEMIA
+  "Izuku Midoriya","Full Cowling 100% Deku","Dark Deku","Gearshift Deku","Katsuki Bakugo",
+  "Awakened Cluster Bakugo","Shoto Todoroki","Phosphor Shoto","All Might","Armored All Might",
+  "Tomura Shigaraki","Awakened Shigaraki","All For One","Rewind Prime All For One","Dabi",
+  // 712 - 720: ONE-PUNCH MAN
+  "Saitama","Serious Saitama","Garou","Monster Garou","Cosmic Fear Garou",
+  "Boros","Meteoric Burst Boros","Tatsumaki","Genos",
+  // 721 - 730: HUNTER X HUNTER
+  "Gon Freecss","Adult Gon","Killua Zoldyck","Godspeed Killua","Kurapika",
+  "Hisoka Morow","Chrollo Lucilfer","Isaac Netero","Meruem","Post-Rose Meruem",
+  // 731 - 735: ATTACK ON TITAN
+  "Eren Yeager","Attack Titan Eren","Founding Titan Eren","Levi Ackerman","Mikasa Ackerman",
+  // 736 - 745: BLACK CLOVER
+  "Asta","Black Asta","Devil Union Asta","True Devil Union Asta","Yuno Grinberryall",
+  "Spirit Dive Yuno","Star Magic Yuno","Yami Sukehiro","Julius Novachrono","Lucius Zogratis",
+  // 746 - 747: SOLO LEVELING
+  "Sung Jinwoo","Shadow Monarch Jinwoo",
+  // 748 - 750: CHAINSAW MAN
+  "Denji","Hero of Hell Chainsaw Man","Makima"
+];
+
+function getUniverseByIndex(i) {
+  if (i < 211) return "Dragon Ball";
+  if (i < 387) return "Naruto & Boruto";
+  if (i < 561) return "One Piece";
+  if (i < 650) return "Jujutsu Kaisen";
+  if (i < 683) return "Bleach";
+  if (i < 697) return "Demon Slayer";
+  if (i < 712) return "My Hero Academia";
+  if (i < 721) return "One-Punch Man";
+  if (i < 731) return "Hunter x Hunter";
+  if (i < 736) return "Attack on Titan";
+  if (i < 746) return "Black Clover";
+  if (i < 748) return "Solo Leveling";
+  return "Chainsaw Man";
+}
+
+function slugify(str, idx) {
+  return str.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") + "_" + (idx + 1);
+}
+
+function inferStyleAndStats(name, universe, idx) {
+  const n = name.toLowerCase();
+
+  // Power Tier Detection (Base -> Transformed -> Awakened -> God / Manga Peak)
+  let tier = 0;
+  if (/(super saiyan|gear second|gear third|shikai|sage mode|curse mark|karma|diable|hybrid|leopard|dragon form|gorilla|partial|sixth gate|kaioken|first form|second form|third form|imperfect|semi-perfect|mangekyo|spirit dive|black asta|full cowling|monster garou|attack titan|awakened|prime|final form|golden|overtime)/.test(n)) tier = 1;
+  if (/(super saiyan 2|super saiyan 3|super saiyan 4|super saiyan god|super saiyan blue|rose|gear fourth|bankai|hollow mask|kurama|rinnegan|susanoo|perfect cell|buuhan|kid buu|eight-tails|seventh gate|ifrit|asura|king of hell|flaming drum|meguna|15-finger|jackpot|mythical|segunda|zanka|devil union|godspeed|adult gon|dark deku|gearshift|meteori|post-rose|two blue vortex|limiters removed|monarch|hero of hell|founding titan|demonio|tot musica|venom demon|buddha form|kaguya|isshiki|momoshiki|jigen|madara|aizen|beerus|whis|vados|champa|toppo|hit|kefla|broly|moro|granolah|gas|omega shenron|super baby)/.test(n)) tier = 2;
+  if (/(ultra instinct|ultra ego|beast|black frieza|gear fifth|nika|imu|rocks|heian|yujo|almighty|soul king|mugetsu|true bankai|horn of salvation|baryon|three-eyed|eighth gate|jiren|full power jiren|infinite zamasu|angel moro|limit breaker|dark king fu|demon king tanjiro|yoriichi|serious saitama|cosmic fear|true devil union|lucius|takaba|mahoraga)/.test(n)) tier = 3;
+
+  // Special Mechanics
+  const realityBend = /(gear fifth.*controlled|reality bend|distorted future nika|takaba)/.test(n);
+  const uncontrolled = /(uncontrolled|great ape|wrathful|berserker|legendary super saiyan|one-tailed|four-tailed|six-tailed|borushiki|monster point|hakuba|vasto lorde|demon king tanjiro|hero of hell|attack titan|kid buu|cell max|hirudegarn|bio-broly)/.test(n);
+  const partialControl = !uncontrolled && /(ultra instinct sign|ultra ego|drunken|rage|garou|beast|karma|hollow mask|curse mark)/.test(n);
+  const futureSight = /(ultra instinct|shanks|katakuri|almighty|yhwach|aizen|gojo|julius|lucius|yoriichi|mihawk|controlled.*reality)/.test(n) ? (tier >= 3 ? 8 : 5) : 0;
+  const rageScale = /(ultra ego|broly|kaido|jiren|beast|garou|hulk|kale|true ultra instinct|akaza|kenpachi)/.test(n);
+  const hpBurn = /(baryon|eighth gate|mythical beast amber|kaioken)/.test(n) ? 0.035 : 0;
+
+  // Class, Weapon & Headgear
+  let classId = "brawler";
+  let weaponStyle = "ki_fists";
+  let hat = "none";
+
+  if (/(zoro|mihawk|shanks|trunks|ichigo|aizen|byakuya|rukia|toshiro|kenpachi|yamamoto|yhwach|tanjiro|zenitsu|inosuke|rengoku|uzui|kokushibo|yoriichi|sasuke|maki|toji|yuta|kusakabe|miwa|asta|yami|levi|mikasa|oden|roger|rayleigh|vista|shiryu|law|killer|kin'emon|denjiro|tashigi|cavendish|hakuba|nusjuro|garling|boruto|zabuza|mifune|tapion|janemba|dabura|brook|s-hawk|fujitora)/.test(n)) {
+    classId = "swordsman";
+    weaponStyle = /(odachi|kenpachi|mihawk|ichigo|yhwach|asta|zabuza|kaido|whitebeard)/.test(n) ? "odachi" : /(zoro|dual|uzui|inosuke|levi|mikasa|killer|oden)/.test(n) ? "dual_katana" : "katana";
+  } else if (/(gojo|sukuna|megumi|kenjaku|geto|mahito|jogo|hanami|dagon|uraume|higuruma|angel|yorozu|uro|ishigori|tengen|madara|obito|pain|nagato|itachi|orochimaru|kabuto|kaguya|hagoromo|toneri|babidi|zamasu|moro|tatsumaki|chrollo|yuno|julius|lucius|makima|imu|big mom|enel|nami|robin|caesar|moria|blackbeard|uta)/.test(n)) {
+    classId = "sorcerer";
+    weaponStyle = /(madara|hidan|whitebeard|katakuri|imu|toji)/.test(n) ? "scythe" : "cursed_fists";
+  } else if (/(jinwoo|killua|hisoka|minato|shisui|kakashi|haku|hit|dyspo|frieza|lucci|kaku|sanji|kizaru|stussy|akaza|muzan|denji|chainsaw|toji|naoya|kashimo|choso)/.test(n)) {
+    classId = "assassin";
+    weaponStyle = /(jinwoo|denji|chainsaw|lucci|muzan|kurapika|sai|tenten)/.test(n) ? "daggers" : "ki_fists";
+  } else if (/(aizen|imu|yhwach|madara|shikamaru|itachi|kenjaku|chrollo|makima|lucius|blackbeard|doflamingo|crocodile|sengoku|law|dragon|vegito|whis|vados)/.test(n)) {
+    classId = "mastermind";
+  } else if (/(goku|vegeta|gohan|broly|jiren|saitama|garou|boros|all might|kaido|garp|whitebeard|meruem|netero|might guy|rock lee|gyomei|escanor|toppo|cell|buu|beerus|frieza|luffy)/.test(n)) {
+    classId = "limitbreaker";
+  }
+
+  if (/luffy|roger/.test(n)) hat = "strawhat";
+  else if (/(imu|yhwach|king cold|lucius|big mom|sengoku|enel)/.test(n)) hat = "crown";
+  else if (/(kaido|yamato|momonosuke|shenron|hirudegarn)/.test(n)) hat = "horns_dragon";
+  else if (/(sukuna|cell|janemba|dabura|demon|oni|ulquiorra|kokushibo|saturn|black maria|ulti|page one|jack|magellan|moria)/.test(n)) hat = "horns";
+  else if (/(gohan beast|super saiyan 3|super saiyan 4|broly)/.test(n)) hat = "hair_beast";
+  else if (/(goku|vegeta|gohan|trunks|goten|vegito|gogeta|bardock|raditz|turles|cabba|caulifla|kale|kefla|cumber)/.test(n)) hat = "spiky";
+  else if (/(frieza|cooler|jiren|hit|piccolo|buu|meruem)/.test(n)) hat = "frieza";
+  else if (/(cosmic|garou|zamasu|moro|angel|whis|vados)/.test(n)) hat = "cosmic";
+  else if (/(gojo|yujo)/.test(n)) hat = "blindfold";
+  else if (/(tanjiro|kasa|uraume|fujitora|mihawk|brook)/.test(n)) hat = "kasa";
+  else if (/(madara|hashirama|tobirama|kabuto|armored|general franky|mechamaru|shogun)/.test(n)) hat = "kabuto";
+  else if (/(naruto|boruto|kakashi|minato|jiraiya|sakura|zoro|usopp|killer|rock lee|might guy)/.test(n)) hat = "headband";
+  else if (/(jinwoo|eren|yuji|dark deku|shigaraki|tobi|obito|dabi|denji)/.test(n)) hat = "hood";
+
+  // Color Palette by Form Keywords + Universe
+  const paletteHash = [0x00eaff, 0xff3b30, 0xffd34d, 0xb44cff, 0x3dff8b, 0xff6b22, 0xff2266, 0x4488ff];
+  let color = paletteHash[idx % paletteHash.length];
+  let aura = color;
+  if (/(gear fifth|nika|ultra instinct|mui|silver|white|vasto|almighty|yhwach|juubidara|three-eyed|angel|whis|gohan beast|gearshift|phosphor)/.test(n)) { color = 0xffffff; aura = 0xdbeeff; }
+  else if (/(black frieza|black asta|dark|shadow|monarch|imu|sukuna|heian|muzan|shigaraki|all for one|blackbeard|hollow|devil union|dabi|evil)/.test(n)) { color = 0xff1144; aura = 0x220028; }
+  else if (/(blue|ssb|water|aokiji|kuzan|gojo|limitless|toshiro|rukia|shark|blue vortex|godspeed|cosmic|yuno)/.test(n)) { color = 0x00d9ff; aura = 0x0066ff; }
+  else if (/(super saiyan|golden|gold|kizaru|enel|kurama|kcm|saitama|zenitsu|all might|sengoku|baryon|solar|sun|rengoku|ace|sabo|akainu|flaming|yamamoto|zanka)/.test(n)) { color = 0xffaa00; aura = 0xffe066; }
+  else if (/(rose|magenta|pink|buu|majin|ultra ego|beerus|hakai|aizen|enma|byakuya|hisoka|makima|uta)/.test(n)) { color = 0xc05cff; aura = 0xff2277; }
+  else if (/(zoro|broly|kale|kefla|piccolo|orange|gon|deku|midoriya|ryokugyu|kaido|hashirama|green|eren|levi)/.test(n)) { color = 0x3dff8b; aura = 0x11aa55; }
+  if (realityBend) { color = 0xfff4c2; aura = 0xffffff; }
+
+  // Weakness Tag
+  const weakMap = {
+    "One Piece": "sea_prism", "Jujutsu Kaisen": "soul_cut", "Dragon Ball": "exhaust",
+    "Naruto & Boruto": "taijutsu", "Bleach": "heavy_cc", "Demon Slayer": "solar",
+    "My Hero Academia": "exhaust", "One-Punch Man": "exhaust", "Hunter x Hunter": "heavy_cc",
+    "Attack on Titan": "soul_cut", "Black Clover": "taijutsu", "Solo Leveling": "solar", "Chainsaw Man": "solar"
+  };
+  const weakTo = weakMap[universe] || "heavy_cc";
+
+  // Domain Expansion / Ultimate Theme
+  const domainMap = {
+    "One Piece": realityBend ? "reality" : /imu/.test(n) ? "throne" : /kaido|ace|sabo|akainu/.test(n) ? "solar" : "drums",
+    "Jujutsu Kaisen": /gojo|yujo/.test(n) ? "void" : "shrine",
+    "Dragon Ball": /jiren/.test(n) ? "jiren" : /ultra instinct|mui|tui/.test(n) ? "silver" : /black|ego|zamasu/.test(n) ? "void" : "solar",
+    "Naruto & Boruto": /madara|obito|itachi|kaguya/.test(n) ? "eclipse" : /boruto|sasuke/.test(n) ? "void" : "solar",
+    "Bleach": /yhwach|almighty/.test(n) ? "almighty" : /aizen/.test(n) ? "void" : /vasto|kenpachi/.test(n) ? "hell" : "silver",
+    "Demon Slayer": /muzan|kokushibo|demon/.test(n) ? "eclipse" : "solar",
+    "One-Punch Man": /cosmic|garou/.test(n) ? "cosmic" : "silver",
+    "Solo Leveling": "monarch",
+    "Chainsaw Man": "hell",
+    "Black Clover": "void",
+    "Attack on Titan": "eclipse",
+    "Hunter x Hunter": "eclipse",
+    "My Hero Academia": "solar"
+  };
+
+  // Scale & Balanced Combat Stats
+  const giant = /(great ape|giant|dragon form|flaming drum|bigger mom|brachiosaurus|mammoth|big father|anilaza|hirudegarn|founding titan|attack titan|eight-headed|cell max|mahoraga|ultimate mechamaru|general franky)/.test(n);
+  const scale = giant ? 1.24 : tier === 3 ? 1.07 : tier === 2 ? 1.03 : 1.0;
+  const hp = Math.round(104 + tier * 15 + (giant ? 14 : 0) + (idx % 7));
+  const speed = Number((0.152 + tier * 0.019 + (classId === "assassin" ? 0.015 : 0) - (giant ? 0.02 : 0)).toFixed(3));
+  const jump = Number((0.44 + tier * 0.032).toFixed(2));
+  const dmg = Number((1.02 + tier * 0.30).toFixed(2));
+  const def = Number((1.0 + tier * 0.09 + (giant ? 0.08 : 0)).toFixed(2));
+  const crit = Number((0.14 + tier * 0.07 + (classId === "assassin" ? 0.05 : 0)).toFixed(2));
+  const drain = tier === 3 ? 0.14 : tier === 2 ? 0.06 : 0;
+
+  // Signature Technique Names
+  const uniMoves = {
+    "Dragon Ball":     ["Meteor Strike", "Full-Power Impact", "Ki Wave Cannon", "Limit-Break Finisher"],
+    "Naruto & Boruto": ["Taijutsu Barrage", "Chakra Burst Smash", "Elemental Release", "Six Paths Ultimate"],
+    "One Piece":       ["Haki Strike", "Conqueror's Cleave", "Devil Fruit Surge", realityBend ? "Bajrang Reality Shatter" : "Emperor Finisher"],
+    "Jujutsu Kaisen":  ["Cursed Blow", "Black Flash Impact", "Cursed Technique Release", "Domain Expansion"],
+    "Bleach":          ["Reiatsu Slash", "Flash Step Cleave", "Getsuga / Cero Wave", "Bankai / Schrift Release"],
+    "Demon Slayer":    ["Breathing Form I", "Breathing Sever", "Hinokami / Blood Art", "Final Breathing Form"],
+    "My Hero Academia":["Quirk Smash", "100% Detonation", "Plus Ultra Surge", "United States Ultimate"],
+    "One-Punch Man":   ["Consecutive Strikes", "Limiter-Break Blow", "Energy Burst", "Serious Calamity Finisher"],
+    "Hunter x Hunter": ["Nen Strike", "Ko Impact", "Hatsu Technique", "Zero Hand / Vow Finisher"],
+    "Attack on Titan": ["ODM Blade Slash", "Titan Hardening Smash", "Thunder Spear", "Rumbling Tremor"],
+    "Black Clover":    ["Anti-Magic / Mana Cut", "Spirit Impact", "Grimoire Spell", "Union Finisher"],
+    "Solo Leveling":   ["Vital Dagger Strike", "Mutilate Blitz", "Shadow Exchange", "Domain: ARISE"],
+    "Chainsaw Man":    ["Chainsaw Rip", "Devil Eviscerate", "Blood Chain Barrage", "Hero of Hell Rampage"]
+  };
+  const m = uniMoves[universe] || uniMoves["Dragon Ball"];
+
+  const formObj = {
+    id: "main",
+    name: name,
+    type: uncontrolled ? "berserk" : tier >= 3 ? "awakened" : "heroic",
+    control: uncontrolled ? "uncontrolled" : partialControl ? "partial" : "full",
+    color, aura, scale,
+    stats: { hp, speed, jump, dmg, def, crit },
+    drain, hpBurn,
+    berserkRate: uncontrolled ? 0.38 : partialControl ? 0.10 : 0,
+    realityBend,
+    rageScale,
+    futureSight,
+    normal:   { name: m[0], dmg: Math.round(9 * dmg),  range: 2.9 + (tier * 0.25), tag: classId === "swordsman" ? "soul_cut" : "taijutsu" },
+    heavy:    { name: m[1], dmg: Math.round(18 * dmg), range: 3.3 + (tier * 0.3),  tag: "heavy_cc", guardBreak: true },
+    special:  { name: m[2], dmg: Math.round(17 * dmg), cost: 25, type: realityBend ? "aoe" : "projectile", tag: "solar" },
+    ultimate: { name: `${name}: ${m[3]}`, dmg: Math.round(34 * dmg), cost: 100, type: "domain", domain: domainMap[universe] || "void", tag: "soul_cut" }
+  };
+
+  return {
+    id: slugify(name, idx),
+    num: idx + 1,
+    name: name.toUpperCase(),
+    displayName: name,
+    anime: universe,
+    tier,
+    classId,
+    hat,
+    weaponStyle,
+    weakTo,
+    forms: [formObj]
+  };
+}
+
+// Build complete indexed roster (751 entries) + wire iconic multi-form transformation chains for key heroes/villains
+export const FIGHTERS = {};
+export const ALL_CHARACTER_LIST = [];
+
+RAW_CATALOG.forEach((rawName, idx) => {
+  const universe = getUniverseByIndex(idx);
+  const entry = inferStyleAndStats(rawName, universe, idx);
+  FIGHTERS[entry.id] = entry;
+  ALL_CHARACTER_LIST.push(entry);
+});
+
+// Wire in-match Transformation Chains (press T / FORM button mid-battle to ascend through forms!)
+function linkTransformChain(baseMatch, chainMatches) {
+  const base = ALL_CHARACTER_LIST.find((c) => c.displayName === baseMatch);
+  if (!base) return;
+  const collected = [];
+  for (const label of chainMatches) {
+    const found = ALL_CHARACTER_LIST.find((c) => c.displayName === label);
+    if (found) collected.push(found.forms[0]);
+  }
+  if (collected.length) base.forms = collected;
+}
+
+linkTransformChain("Monkey D. Luffy", [
+  "Monkey D. Luffy", "Gear Second Luffy", "Gear Third Luffy", "Gear Fourth Boundman Luffy",
+  "Gear Fourth Snakeman Luffy", "Gear Fifth Luffy (Uncontrolled)", "Gear Fifth Luffy (Controlled · Reality Bend)"
+]);
+linkTransformChain("Son Goku", [
+  "Son Goku", "Kaioken Goku", "Super Saiyan Goku", "Super Saiyan 2 Goku", "Super Saiyan 3 Goku",
+  "Super Saiyan 4 Goku", "Super Saiyan God Goku", "Super Saiyan Blue Goku",
+  "Ultra Instinct Sign Goku", "Mastered Ultra Instinct Goku", "True Ultra Instinct Goku"
+]);
+linkTransformChain("Vegeta", [
+  "Vegeta", "Super Saiyan Vegeta", "Majin Vegeta", "Super Saiyan 4 Vegeta",
+  "Super Saiyan God Vegeta", "Super Saiyan Blue Vegeta", "Super Saiyan Blue Evolved Vegeta", "Ultra Ego Vegeta"
+]);
+linkTransformChain("Son Gohan", [
+  "Son Gohan", "Super Saiyan Gohan", "Super Saiyan 2 Gohan", "Ultimate Gohan", "Gohan Beast"
+]);
+linkTransformChain("Frieza", [
+  "First Form Frieza", "Final Form Frieza", "100% Full Power Frieza", "Golden Frieza", "Black Frieza"
+]);
+linkTransformChain("Naruto Uzumaki", [
+  "Naruto Uzumaki", "Four-Tailed Naruto", "Six-Tailed Naruto", "Sage Mode Naruto",
+  "Kurama Mode Naruto", "Six Paths Sage Mode Naruto", "Baryon Mode Naruto"
+]);
+linkTransformChain("Sasuke Uchiha", [
+  "Sasuke Uchiha", "Curse Mark Level 2 Sasuke", "Mangekyo Sharingan Sasuke", "Rinnegan Sasuke", "Indra Susanoo Sasuke"
+]);
+linkTransformChain("Madara Uchiha", [
+  "Madara Uchiha", "Eternal Mangekyo Madara", "Perfect Susanoo Madara", "Dual Rinnegan Ten-Tails Madara", "Three-Eyed Madara"
+]);
+linkTransformChain("Ichigo Kurosaki", [
+  "Ichigo Kurosaki", "Shikai Ichigo", "Bankai Ichigo", "Hollow Mask Ichigo", "Vasto Lorde Ichigo",
+  "Final Getsuga Tensho Mugetsu Ichigo", "Horn of Salvation Ichigo", "True Bankai Ichigo"
+]);
+linkTransformChain("Ryomen Sukuna", [
+  "3-Finger Sukuna", "15-Finger Sukuna", "Ten Shadows Meguna", "True Form Heian Era Sukuna"
+]);
+linkTransformChain("Satoru Gojo", ["Satoru Gojo", "Awakened Teen Gojo", "Adult Satoru Gojo"]);
+linkTransformChain("Kaido", ["Kaido", "Dragon Form Kaido", "Hybrid Form Kaido", "Flaming Drum Dragon Kaido"]);
+linkTransformChain("Jiren", ["Jiren", "Full Power Jiren"]);
+linkTransformChain("Garou", ["Garou", "Monster Garou", "Cosmic Fear Garou"]);
+linkTransformChain("Saitama", ["Saitama", "Serious Saitama"]);
+linkTransformChain("Sung Jinwoo", ["Sung Jinwoo", "Shadow Monarch Jinwoo"]);
+linkTransformChain("Tanjiro Kamado", ["Tanjiro Kamado", "Demon King Tanjiro"]);
+linkTransformChain("Yhwach", ["Yhwach", "Almighty Yhwach", "Soul King Yhwach"]);
+linkTransformChain("Asta", ["Asta", "Black Asta", "Devil Union Asta", "True Devil Union Asta"]);
+linkTransformChain("Denji", ["Denji", "Hero of Hell Chainsaw Man"]);
+
+// Quick lookup helper by Display Name (for Story Chapters & Defaults)
+export function findFighterId(displayName) {
+  const f = ALL_CHARACTER_LIST.find((c) => c.displayName.toLowerCase() === displayName.toLowerCase());
+  return f ? f.id : ALL_CHARACTER_LIST[0].id;
+}
+
+// --- 14 Storyline-Exclusive Legendary Weapons (Obtained via Open-City Boss Drops!) ---
+export const LEGENDARY_WEAPONS = {
+  enma:          { id: "enma",          name: "Enma (Great Grade Blade)",    unlockChapter: 1,  dmgBonus: 0.14, speedBonus: 0,     energyBonus: 0.10, parryBonus: 0, tag: "soul_cut",  color: 0xc05cff, perk: "+14% Damage & Haki Surge" },
+  isoh:          { id: "isoh",          name: "Inverted Spear of Heaven",    unlockChapter: 2,  dmgBonus: 0.12, speedBonus: 0.01,  energyBonus: 0.05, parryBonus: 1, tag: "soul_cut",  guardPierce: true, color: 0x00eaff, perk: "Pierces Guards & Infinity" },
+  kamish:        { id: "kamish",        name: "Kamish's Wrath Daggers",      unlockChapter: 3,  dmgBonus: 0.15, speedBonus: 0.022, energyBonus: 0.05, parryBonus: 0, tag: "soul_cut",  color: 0x9b30ff, perk: "+Speed & Assassin Crits" },
+  red_nichirin:  { id: "red_nichirin",  name: "Crimson Sun Nichirin",        unlockChapter: 4,  dmgBonus: 0.16, speedBonus: 0.008, energyBonus: 0.06, parryBonus: 1, tag: "solar",     burnDmg: 3, color: 0xff4411, perk: "Solar Burn on Heavy Hits" },
+  yoru:          { id: "yoru",          name: "Supreme Blade Yoru",          unlockChapter: 5,  dmgBonus: 0.18, speedBonus: 0,     energyBonus: 0.08, parryBonus: 2, tag: "soul_cut",  color: 0x3dff8b, perk: "+18% Slash Power" },
+  truth_staff:   { id: "truth_staff",   name: "Six Paths Truth-Seeking Rod", unlockChapter: 6,  dmgBonus: 0.16, speedBonus: 0.01,  energyBonus: 0.16, parryBonus: 2, tag: "exhaust",   color: 0xffd34d, perk: "Drains Enemy Energy" },
+  kyoka:         { id: "kyoka",         name: "Kyoka Suigetsu",              unlockChapter: 7,  dmgBonus: 0.15, speedBonus: 0.012, energyBonus: 0.12, parryBonus: 6, tag: "soul_cut",  color: 0xe6ccff, perk: "+6f Perfect Parry Window" },
+  zangetsu_true: { id: "zangetsu_true", name: "True Twin Zangetsu",          unlockChapter: 8,  dmgBonus: 0.20, speedBonus: 0.014, energyBonus: 0.18, parryBonus: 2, tag: "soul_cut",  color: 0xffd34d, perk: "+20% Damage & +18% Charge" },
+  sea_prism_rod: { id: "sea_prism_rod", name: "Admiral Sea-Prism Jitte",     unlockChapter: 9,  dmgBonus: 0.15, speedBonus: 0.005, energyBonus: 0.10, parryBonus: 3, tag: "sea_prism", color: 0x00b7ff, perk: "Counters Devil Fruits" },
+  gryphon:       { id: "gryphon",       name: "Shanks' Gryphon Saber",       unlockChapter: 10, dmgBonus: 0.20, speedBonus: 0.016, energyBonus: 0.14, parryBonus: 5, tag: "soul_cut",  color: 0xff2233, perk: "Future Sight Parry + Haki" },
+  mother_core:   { id: "mother_core",   name: "Mother Flame Relic",          unlockChapter: 11, dmgBonus: 0.22, speedBonus: 0.010, energyBonus: 0.20, parryBonus: 2, tag: "solar",     guardPierce: true, color: 0xff6600, perk: "Guard-Piercing Solar Flame" },
+  almighty_blade:{ id: "almighty_blade",name: "Almighty Reishi Greatsword",  unlockChapter: 12, dmgBonus: 0.23, speedBonus: 0.014, energyBonus: 0.18, parryBonus: 7, tag: "soul_cut",  color: 0x00ccff, perk: "+7f Future-Sight Parry" },
+  cosmic_fist:   { id: "cosmic_fist",   name: "Cosmic Radiation Gauntlets",  unlockChapter: 13, dmgBonus: 0.24, speedBonus: 0.020, energyBonus: 0.16, parryBonus: 2, tag: "exhaust",   burnDmg: 4, color: 0x33ccff, perk: "Radiation Burn + Speed" },
+  eclipse_edge:  { id: "eclipse_edge",  name: "APEX ECLIPSE GODBLADE",       unlockChapter: 14, dmgBonus: 0.26, speedBonus: 0.022, energyBonus: 0.25, parryBonus: 6, tag: "solar",     guardPierce: true, color: 0xffffff, perk: "Ultimate Story Relic" }
+};
+
+// --- 14 Open-City Storyline Missions (NPC Informants -> Waypoint -> Boss -> Guarded Minion Drop!) ---
+export const STORY_CHAPTERS = [
+  { chapter: 1,  title: "CH 1: Wano District",      npcName: "Old Blacksmith Tengu", npcPos: [-12, 8],  bossPos: [28, -24],  enemyName: "King of Hell Zoro",         minionName: "Beast Enforcer",   minionCount: 3, arena: 0, rewardWeapon: "enma",           npcLine: "King of Hell Zoro seized the East Shrine! I marked his red beacon on your compass. Watch out—his juniors guard Enma even after he falls!" },
+  { chapter: 2,  title: "CH 2: Shibuya Crossing",   npcName: "Wounded Sorcerer",     npcPos: [10, 12],  bossPos: [-32, -26], enemyName: "True Form Heian Era Sukuna",minionName: "Cursed Fingerling",minionCount: 3, arena: 1, rewardWeapon: "isoh",           npcLine: "Sukuna's shrine tore open the West Subway plaza! I tagged the coordinates. Clear his cursed guards before touching the Inverted Spear!" },
+  { chapter: 3,  title: "CH 3: Red Gate Alley",     npcName: "Guild Scout Woo",      npcPos: [-8, -10], bossPos: [30, 26],   enemyName: "Shadow Monarch Jinwoo",     minionName: "Shadow Infantry",  minionCount: 4, arena: 2, rewardWeapon: "kamish",         npcLine: "A purple dungeon break opened in the North-East sector! Defeat the Monarch AND his shadow soldiers before grabbing Kamish's Wrath." },
+  { chapter: 4,  title: "CH 4: Crimson Ward",       npcName: "Kakushi Informant",    npcPos: [14, -8],  bossPos: [-28, 28],  enemyName: "Combat Form Muzan",         minionName: "Lower Moon Demon", minionCount: 4, arena: 0, rewardWeapon: "red_nichirin",   npcLine: "Muzan is hiding in the North-West courtyard. His demons will rip you apart if you try to loot the Red Nichirin before slaying them!" },
+  { chapter: 5,  title: "CH 5: Onigashima Roof",    npcName: "Samurai Spy",          npcPos: [-16, 4],  bossPos: [36, -12],  enemyName: "Flaming Drum Dragon Kaido", minionName: "Waiter Captain",   minionCount: 4, arena: 3, rewardWeapon: "yoru",           npcLine: "Kaido is burning the Eastern Overpass. Follow my waypoint, break him, then wipe out his crew guarding Supreme Blade Yoru." },
+  { chapter: 6,  title: "CH 6: Shinobi Sector",     npcName: "Anbu Captain",         npcPos: [6, 16],   bossPos: [-34, -8],  enemyName: "Three-Eyed Madara",         minionName: "White Zetsu Clone",minionCount: 4, arena: 2, rewardWeapon: "truth_staff",    npcLine: "Madara's Limbo clones surround the West Tower. I pinned his location—destroy every Zetsu guard before claiming the Truth-Seeking Rod!" },
+  { chapter: 7,  title: "CH 7: Hueco Plaza",        npcName: "Rogue Arrancar",       npcPos: [-10, -14],bossPos: [16, -34],  enemyName: "Muken Chair Aizen",         minionName: "Gillian Hollow",   minionCount: 4, arena: 0, rewardWeapon: "kyoka",          npcLine: "Don't trust your eyes—Aizen waits at the South Plaza. His Hollows guard Kyoka Suigetsu with a lethal barrier." },
+  { chapter: 8,  title: "CH 8: Soul Society Gate",  npcName: "11th Division Scout",  npcPos: [12, 6],   bossPos: [-18, 34],  enemyName: "True Bankai Ichigo",        minionName: "Soul Sentinel",    minionCount: 4, arena: 1, rewardWeapon: "zangetsu_true",  npcLine: "Ichigo's reiatsu is shaking the Northern Gate. I locked his waypoint—beat his escorts after the duel to claim Twin Zangetsu." },
+  { chapter: 9,  title: "CH 9: Pride Arena",        npcName: "Universe 7 Android",   npcPos: [-14, 12], bossPos: [34, 18],   enemyName: "Full Power Jiren",          minionName: "Pride Trooper",    minionCount: 5, arena: 3, rewardWeapon: "sea_prism_rod",  npcLine: "Jiren meditates at the Sunset Overlook! Defeat him and his Trooper squad before touching the dropped relic!" },
+  { chapter: 10, title: "CH 10: Red Harbor",        npcName: "Grand Line Broker",    npcPos: [8, -12],  bossPos: [-36, 18],  enemyName: "Shanks",                    minionName: "Red-Hair Officer", minionCount: 5, arena: 0, rewardWeapon: "gryphon",        npcLine: "Shanks' Conqueror Haki froze the West Docks. Follow the beacon—his officers won't let you touch Gryphon alive." },
+  { chapter: 11, title: "CH 11: Empty Throne",      npcName: "Revolutionary Spy",    npcPos: [-6, 14],  bossPos: [0, -38],   enemyName: "Imu",                       minionName: "Holy Knight",      minionCount: 5, arena: 2, rewardWeapon: "mother_core",    npcLine: "Imu descended into the Southern Citadel! Destroy the Holy Knights guarding the Mother Flame or its trap will vaporize you." },
+  { chapter: 12, title: "CH 12: Vandenreich Spire", npcName: "Exiled Quincy",        npcPos: [15, -4],  bossPos: [0, 38],    enemyName: "Soul King Yhwach",          minionName: "Sternritter Guard",minionCount: 5, arena: 1, rewardWeapon: "almighty_blade", npcLine: "Yhwach watches every future from the North Spire. Clear his Sternritter squad after the fight to claim the Almighty Blade." },
+  { chapter: 13, title: "CH 13: Cosmic Crater",     npcName: "Hero Assoc. Drone",    npcPos: [-16, -6], bossPos: [38, 0],    enemyName: "Cosmic Fear Garou",         minionName: "Monster Cadre",    minionCount: 5, arena: 3, rewardWeapon: "cosmic_fist",    npcLine: "Cosmic radiation detected at the East Crater! Garou's Monster Cadres surround the Cosmic Gauntlets—eliminate all of them first!" },
+  { chapter: 14, title: "CH 14: Singularity Apex",  npcName: "Oracle of Eclipse",    npcPos: [0, 10],   bossPos: [-38, 0],   enemyName: "Black Frieza",              minionName: "Frieza Elite",     minionCount: 6, arena: 0, rewardWeapon: "eclipse_edge",   npcLine: "Black Frieza rules the Final Western Gate. Break him, survive his 6-man Elite Guard ambush, and claim the Apex Eclipse Godblade!" }
+];
+
 export const SECRET_ARTS = [
   { id: "eclipse_zero",  name: "SECRET ART: ECLIPSE ZERO",     seq: ["block", "dash", "heavy", "plasma"], dmgMul: 2.35, cost: 40, color: 0xffd34d, tag: "soul_cut" },
-  { id: "nika_reality",  name: "SECRET ART: REALITY CRUSH",    seq: ["jump", "light", "light", "heavy"],  dmgMul: 2.15, cost: 35, color: 0xffffff, tag: "heavy_cc" },
-  { id: "godslayer_cut", name: "SECRET ART: GODSLAYER CUT",    seq: ["dash", "block", "light", "super"],  dmgMul: 2.60, cost: 60, color: 0xff2255, tag: "soul_cut" },
-  { id: "void_paradox",  name: "SECRET ART: INFINITY PARADOX", seq: ["plasma", "dash", "light", "heavy"], dmgMul: 2.25, cost: 45, color: 0x00eaff, tag: "solar" },
-  { id: "shadow_arise",  name: "SECRET ART: SOVEREIGN ARISE",  seq: ["block", "light", "dash", "super"],  dmgMul: 2.50, cost: 55, color: 0xb44cff, tag: "exhaust" }
+  { id: "nika_reality",  name: "SECRET ART: REALITY CRUSH",    seq: ["jump", "light", "light", "heavy"],  dmgMul: 2.25, cost: 35, color: 0xffffff, tag: "heavy_cc" },
+  { id: "godslayer_cut", name: "SECRET ART: GODSLAYER CUT",    seq: ["dash", "block", "light", "super"],  dmgMul: 2.65, cost: 60, color: 0xff2255, tag: "soul_cut" },
+  { id: "void_paradox",  name: "SECRET ART: INFINITY PARADOX", seq: ["plasma", "dash", "light", "heavy"], dmgMul: 2.30, cost: 45, color: 0x00eaff, tag: "solar" },
+  { id: "shadow_arise",  name: "SECRET ART: SOVEREIGN ARISE",  seq: ["block", "light", "dash", "super"],  dmgMul: 2.55, cost: 55, color: 0xb44cff, tag: "exhaust" }
 ];
