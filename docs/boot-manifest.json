@@ -1,6 +1,6 @@
 {
   "app": "SHADOW WARFARE // ANIME ECLIPSE",
-  "version": "2.0.0-apex",
+  "version": "3.0.0-multiverse",
   "minRamGB": 4,
   "strictOrder": true,
   "layers": [
@@ -9,7 +9,7 @@
       "id": "config",
       "file": "./js/config.js",
       "required": true,
-      "description": "Server URLs, GOAT settings schema, quality presets, and control bindings"
+      "description": "Server URLs, GOAT settings, quality presets, and control bindings"
     },
     {
       "layer": 2,
@@ -17,7 +17,7 @@
       "file": "./data/roster.js",
       "required": true,
       "dependsOn": ["config"],
-      "description": "16 fighters, 44 forms, classes, weakness matrix, 12 legendary weapons, 10 story chapters, secret arts"
+      "description": "751 fighters & forms, classes, weaknesses, 14 story weapons, 14 city chapters"
     },
     {
       "layer": 3,
@@ -33,7 +33,7 @@
       "file": "./js/online-voice.js",
       "required": true,
       "dependsOn": ["config", "roster"],
-      "description": "Render Auth, cross-device cloud saves, leaderboard, 4-letter rooms, chat, and PUBG-style WebRTC voice mic"
+      "description": "Render Auth, cloud saves, leaderboard, 4-letter rooms, chat, and PUBG voice mic"
     },
     {
       "layer": 5,
@@ -41,7 +41,7 @@
       "file": "./js/engine3d.js",
       "required": true,
       "dependsOn": ["config", "roster"],
-      "description": "Three.js Sunset Showdown x Shadow Fight 3D renderer, domains, 15-bone rigs, slash arcs, weather"
+      "description": "Three.js 3D renderer, domains, Reality Bend warp, 15-bone rigs, slash arcs"
     },
     {
       "layer": 6,
@@ -49,15 +49,23 @@
       "file": "./js/combat.js",
       "required": true,
       "dependsOn": ["roster", "audio", "engine3d"],
-      "description": "60Hz fixed-timestep physics, frame data, parries, uncontrolled berserk takeover, weakness math, secret combos"
+      "description": "60Hz physics, parries, uncontrolled berserk takeover, Reality Bend, secret arts"
     },
     {
       "layer": 7,
+      "id": "cityStory",
+      "file": "./js/city-story.js",
+      "required": true,
+      "dependsOn": ["config", "roster", "audio"],
+      "description": "3D Open-World Town, informant NPCs, quest beacons, and guarded minion loot ambush"
+    },
+    {
+      "layer": 8,
       "id": "main",
       "file": "./js/main.js",
       "required": true,
-      "dependsOn": ["config", "roster", "audio", "network", "engine3d", "combat"],
-      "description": "UI controller, Corner/Arcade touch layers, GOAT settings remapper, story progression, and main loop"
+      "dependsOn": ["config", "roster", "audio", "network", "engine3d", "combat", "cityStory"],
+      "description": "750-fighter browser, Open-City <-> Boss Duel controller, GOAT settings, main loop"
     }
   ]
 }
