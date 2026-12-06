@@ -1,0 +1,63 @@
+{
+  "app": "SHADOW WARFARE // ANIME ECLIPSE",
+  "version": "2.0.0-apex",
+  "minRamGB": 4,
+  "strictOrder": true,
+  "layers": [
+    {
+      "layer": 1,
+      "id": "config",
+      "file": "./js/config.js",
+      "required": true,
+      "description": "Server URLs, GOAT settings schema, quality presets, and control bindings"
+    },
+    {
+      "layer": 2,
+      "id": "roster",
+      "file": "./data/roster.js",
+      "required": true,
+      "dependsOn": ["config"],
+      "description": "16 fighters, 44 forms, classes, weakness matrix, 12 legendary weapons, 10 story chapters, secret arts"
+    },
+    {
+      "layer": 3,
+      "id": "audio",
+      "file": "./js/audio.js",
+      "required": true,
+      "dependsOn": ["config"],
+      "description": "Procedural Web Audio SFX, parry clangs, hitmarkers, and dynamic Taiko/Synth BGM"
+    },
+    {
+      "layer": 4,
+      "id": "network",
+      "file": "./js/online-voice.js",
+      "required": true,
+      "dependsOn": ["config", "roster"],
+      "description": "Render Auth, cross-device cloud saves, leaderboard, 4-letter rooms, chat, and PUBG-style WebRTC voice mic"
+    },
+    {
+      "layer": 5,
+      "id": "engine3d",
+      "file": "./js/engine3d.js",
+      "required": true,
+      "dependsOn": ["config", "roster"],
+      "description": "Three.js Sunset Showdown x Shadow Fight 3D renderer, domains, 15-bone rigs, slash arcs, weather"
+    },
+    {
+      "layer": 6,
+      "id": "combat",
+      "file": "./js/combat.js",
+      "required": true,
+      "dependsOn": ["roster", "audio", "engine3d"],
+      "description": "60Hz fixed-timestep physics, frame data, parries, uncontrolled berserk takeover, weakness math, secret combos"
+    },
+    {
+      "layer": 7,
+      "id": "main",
+      "file": "./js/main.js",
+      "required": true,
+      "dependsOn": ["config", "roster", "audio", "network", "engine3d", "combat"],
+      "description": "UI controller, Corner/Arcade touch layers, GOAT settings remapper, story progression, and main loop"
+    }
+  ]
+}
