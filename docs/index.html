@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#07040a">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>SHADOW WARFARE // ANIME ECLIPSE 3D</title>
+  <title>SHADOW WARFARE // ANIME ECLIPSE 3D (750+ FIGHTERS)</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
@@ -19,7 +19,7 @@
 </head>
 <body>
 <main id="shell">
-  <!-- Boot Loader Screen (Enforces boot-manifest.json Layer 1 -> Layer 7 Order) -->
+  <!-- Strict Layered Boot Loader -->
   <section id="bootScreen" class="overlay active">
     <div class="panel boot-panel">
       <p class="eyebrow">STRICT LAYERED BOOT SEQUENCE</p>
@@ -35,13 +35,13 @@
   <div id="parryFlash" aria-hidden="true"></div>
   <div id="domainVignette" aria-hidden="true"></div>
 
-  <!-- AAA Fighting HUD -->
+  <!-- Fighting Arena HUD -->
   <header id="hud">
     <section class="fighter-hud">
       <div class="topline">
         <div>
           <strong id="name1" class="p1name">MONKEY D. LUFFY</strong>
-          <span id="form1Label" class="form-tag">Base (Gear 1)</span>
+          <span id="form1Label" class="form-tag">Base</span>
         </div>
         <span id="rounds1">◇ ◇</span>
       </div>
@@ -53,7 +53,7 @@
         <div id="energy1" class="fill energy1"></div>
       </div>
       <div class="sub-hud">
-        <span id="control1Badge" class="ctrl-badge hidden">UNCONTROLLED BERSERK</span>
+        <span id="control1Badge" class="ctrl-badge hidden">UNCONTROLLED</span>
         <span id="combo1" class="combo p1name"></span>
       </div>
     </section>
@@ -68,7 +68,7 @@
       <div class="topline">
         <span id="rounds2">◇ ◇</span>
         <div class="right-align">
-          <span id="form2Label" class="form-tag">Limitless Sorcerer</span>
+          <span id="form2Label" class="form-tag">Base</span>
           <strong id="name2" class="p2name">SATORU GOJO</strong>
         </div>
       </div>
@@ -81,10 +81,39 @@
       </div>
       <div class="sub-hud right">
         <span id="combo2" class="combo p2name"></span>
-        <span id="control2Badge" class="ctrl-badge hidden">UNCONTROLLED BERSERK</span>
+        <span id="control2Badge" class="ctrl-badge hidden">UNCONTROLLED</span>
       </div>
     </section>
   </header>
+
+  <!-- 3D Open-City Story HUD -->
+  <header id="cityHud" class="city-hud hidden">
+    <div class="city-card">
+      <div class="city-top">
+        <strong class="p1name">OPEN-WORLD TOWN</strong>
+        <span id="cityCompass" class="compass-pill">N · 24m</span>
+      </div>
+      <div class="bar city-hp-bar"><div id="cityHpFill" class="fill hp1"></div></div>
+      <p id="cityObjective" class="city-obj">Find the Informant NPC (Green Marker)</p>
+    </div>
+    <div class="city-actions">
+      <button id="cityPromptBtn" class="gold-btn hidden" type="button">💬 TALK TO NPC</button>
+      <button id="btnExitCity" class="outline small-pad" type="button">EXIT TOWN</button>
+    </div>
+  </header>
+
+  <!-- NPC Quest Dialogue Box -->
+  <section id="npcDialogue" class="overlay">
+    <div class="panel npc-panel">
+      <p class="eyebrow">TOWN INFORMANT INTEL</p>
+      <h2 id="npcSpeaker">INFORMANT</h2>
+      <p id="npcText" class="npc-quote"></p>
+      <p id="npcObjective" class="note gold-txt"></p>
+      <div class="button-row">
+        <button id="btnNpcClose">MARK WAYPOINT &amp; GO</button>
+      </div>
+    </div>
+  </section>
 
   <!-- COD Hitmarker, Tactical Callouts & Round Announcer -->
   <div id="hitmarker" aria-hidden="true">✕</div>
@@ -107,7 +136,7 @@
   </div>
   <audio id="remoteAudio" autoplay playsinline></audio>
 
-  <!-- Collapsible Live Chat Drawer (Online Mode) -->
+  <!-- Collapsible Live Chat Drawer -->
   <aside id="chatDrawer" class="chat-drawer hidden">
     <div class="chat-header">
       <span>ROOM CHAT</span>
@@ -120,11 +149,11 @@
     </form>
   </aside>
 
-  <!-- MODE 1: Clean Corner Touch Controls (Zero Screen Clutter) -->
+  <!-- MODE 1: Clean Corner Touch Controls (Also Moves 360° in Open City!) -->
   <section id="cornerControls" class="touch-layer hidden" aria-label="Corner touch controls">
     <div class="corner tl">
-      <button data-control="jump">JUMP</button>
-      <button data-control="block">PARRY</button>
+      <button data-control="jump">▲ / JUMP</button>
+      <button data-control="block">▼ / PARRY</button>
       <button data-control="transform" class="form-btn">FORM</button>
     </div>
     <div class="corner tr">
@@ -148,7 +177,7 @@
       <button data-control="left">◀</button>
       <button data-control="right">▶</button>
       <button data-control="jump">▲</button>
-      <button data-control="block">▣</button>
+      <button data-control="block">▼</button>
       <button data-control="dash">»</button>
     </div>
     <div class="arcade-group">
@@ -171,54 +200,69 @@
         </div>
       </div>
 
-      <p class="eyebrow">16 LEGENDS · 44 FORMS · 12 STORY WEAPONS · LIVE VOICE</p>
+      <p class="eyebrow">750+ ANIME &amp; MANGA LEGENDS · 3D OPEN-CITY STORY · LIVE VOICE</p>
       <h1>SHADOW <span>ECLIPSE</span> 3D</h1>
 
       <!-- Fighter, Form, Legendary Weapon & Arena Picker -->
       <div class="selector-grid">
         <div class="pick-card">
-          <span class="p1name">P1 FIGHTER</span>
+          <span class="p1name">P1 FIGHTER (TAP TO SEARCH 750+)</span>
           <button id="pickP1" class="outline">MONKEY D. LUFFY</button>
-          <button id="pickP1Form" class="sub-btn">FORM: Base (Gear 1)</button>
+          <button id="pickP1Form" class="sub-btn">FORM: Monkey D. Luffy</button>
           <button id="pickWeapon" class="sub-btn gold-border">WEAPON: NONE (STORY)</button>
         </div>
 
         <div class="pick-card center-card">
           <span class="gold-txt">3D ARENA</span>
           <button id="pickArena" class="outline">ECLIPSE DOJO</button>
-          <div id="fighterMeta" class="meta-box">
-            Class: Brawler · Weakness: Sea-Prism / Water
-          </div>
+          <div id="fighterMeta" class="meta-box">Class: Brawler · Weakness: Sea-Prism</div>
         </div>
 
         <div class="pick-card">
-          <span class="p2name">P2 / AI OPPONENT</span>
+          <span class="p2name">P2 / AI FOE (TAP TO SEARCH 750+)</span>
           <button id="pickP2" class="outline">SATORU GOJO</button>
-          <button id="pickP2Form" class="sub-btn">FORM: Limitless Sorcerer</button>
+          <button id="pickP2Form" class="sub-btn">FORM: Satoru Gojo</button>
           <div id="p2Meta" class="meta-box">Weakness: Soul / Barrier Pierce</div>
         </div>
       </div>
 
       <div class="button-row">
-        <button id="openStory">📖 STORY CAMPAIGN</button>
+        <button id="openStory">🌆 3D CITY STORY (14 CH)</button>
         <button id="startAI" class="pink">⚔ QUICK VS AI</button>
         <button id="openOnline" class="cyan-btn">🌐 ONLINE + MIC</button>
       </div>
       <div class="button-row">
         <button id="startSurvival" class="outline">SURVIVAL (<span id="bestWave">0</span>)</button>
         <button id="startLocal" class="outline">2P LOCAL</button>
-        <button id="startTraining" class="outline">TRAINING DOJO</button>
+        <button id="startTraining" class="outline">TRAINING</button>
         <button id="openSettings" class="gold-btn">⚙ GOAT SETTINGS</button>
       </div>
-      <p class="note">Press <b>T</b> (or FORM button) mid-battle to cycle transformations! Tap Block before impact for <b>PERFECT PARRY</b>.</p>
+      <p class="note">Tap <b>P1</b> or <b>P2</b> to search all 751 characters! Press <b>T</b> / <b>FORM</b> mid-battle to ascend forms (including Gear 5 Reality Bend).</p>
     </div>
   </section>
 
-  <!-- Storyline Campaign Modal (Unlocks Legendary Weapons & Mastered Forms) -->
+  <!-- 750+ Fighter Search & Universe Browser Modal -->
+  <section id="fighterModal" class="overlay">
+    <div class="panel browser-panel">
+      <p class="eyebrow">MULTIVERSE CHARACTER SELECT</p>
+      <h2 id="fighterModalTitle">SELECT P1 FIGHTER</h2>
+      <input id="fighterSearch" type="text" placeholder="Search 751 fighters (e.g., Gear Fifth, Imu, Jiren, Sukuna, Goku, Garou)..." autocomplete="off">
+      <div id="universeTabs" class="universe-tabs"></div>
+      <p id="fighterCount" class="note"></p>
+      <div id="fighterGrid" class="fighter-grid"></div>
+      <div class="button-row">
+        <button id="btnLoadMoreFighters" class="outline hidden">LOAD MORE FIGHTERS</button>
+        <button id="closeFighterModal">CLOSE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D Open-City Storyline Campaign Modal -->
   <section id="storyModal" class="overlay">
     <div class="panel story-panel">
-      <p class="eyebrow">STORYLINE CAMPAIGN · UNLOCK LEGENDARY WEAPONS</p>
-      <h2>10 CHAPTERS OF ECLIPSE</h2>
+      <p class="eyebrow">3D OPEN-CITY CAMPAIGN · ROAM · BOSSES · GUARDED LOOT</p>
+      <h2>14 CHAPTERS OF ECLIPSE</h2>
+      <p class="note">Roam the 3D city, find the green Informant NPC to mark the Boss, defeat the Boss, then slay all guarding juniors BEFORE grabbing the Legendary Weapon!</p>
       <div id="storyList" class="story-list"></div>
       <div class="button-row">
         <button id="closeStory" class="outline">BACK TO MENU</button>
@@ -226,19 +270,17 @@
     </div>
   </section>
 
-  <!-- Online Lobby Modal (4-Letter Rooms + Render Server URL + Mic Setup) -->
+  <!-- Online Lobby Modal -->
   <section id="onlineModal" class="overlay">
     <div class="panel online-panel">
       <p class="eyebrow">RENDER REAL-TIME MULTIPLAYER + PUBG VOICE MIC</p>
       <h2>ONLINE BATTLE ROOM</h2>
-
       <label for="serverUrlInput">Render Server URL</label>
       <div class="inline-field">
-        <input id="serverUrlInput" type="url" placeholder="https://anime-eclipse-server.onrender.com">
+        <input id="serverUrlInput" type="url" placeholder="https://neon-katana.onrender.com">
         <button id="saveServerUrl" class="outline">CONNECT</button>
       </div>
       <p id="serverHealth" class="note">Status: Not connected</p>
-
       <div class="room-actions">
         <div class="room-box">
           <span class="p1name">HOST A ROOM</span>
@@ -251,7 +293,6 @@
           <button id="btnJoinRoom" class="pink">JOIN ROOM</button>
         </div>
       </div>
-
       <p id="onlineStatus" class="note">Share your 4-letter code with a friend. Click 🎤 MIC in-match to talk live!</p>
       <div class="button-row">
         <button id="closeOnline" class="outline">BACK</button>
@@ -259,12 +300,11 @@
     </div>
   </section>
 
-  <!-- Account Login / Register / Cross-Device Cloud Save Modal -->
+  <!-- Account Modal -->
   <section id="accountModal" class="overlay">
     <div class="panel auth-panel">
       <p class="eyebrow">CROSS-DEVICE CLOUD SAVE &amp; ELO PROFILE</p>
       <h2>FIGHTER ACCOUNT</h2>
-
       <div id="authFormWrap">
         <label for="authUser">Username (3-20 lowercase letters/numbers)</label>
         <input id="authUser" type="text" maxlength="20" placeholder="shadow_king">
@@ -275,7 +315,6 @@
           <button id="btnRegister" class="pink">REGISTER</button>
         </div>
       </div>
-
       <div id="profileWrap" class="hidden">
         <div id="profileCard" class="profile-card"></div>
         <div class="button-row">
@@ -283,11 +322,8 @@
           <button id="btnLogout" class="outline">LOGOUT</button>
         </div>
       </div>
-
-      <p id="authStatus" class="note">Login saves your Story Chapters, Legendary Weapons, and ELO across all phones &amp; PCs.</p>
-      <div class="button-row">
-        <button id="closeAccount" class="outline">CLOSE</button>
-      </div>
+      <p id="authStatus" class="note">Login saves your Story Chapters, Legendary Weapons, and ELO across devices.</p>
+      <div class="button-row"><button id="closeAccount" class="outline">CLOSE</button></div>
     </div>
   </section>
 
@@ -309,20 +345,10 @@
     <div class="panel settings-panel">
       <p class="eyebrow">4GB RAM PERFORMANCE &amp; CONTROL SUITE</p>
       <h2>GOAT SETTINGS</h2>
-
       <div class="settings-grid">
-        <div class="setting-row">
-          <span>Control Mode</span>
-          <button id="setCtrlMode" class="outline">CORNERS</button>
-        </div>
-        <div class="setting-row">
-          <span>Graphics (RAM)</span>
-          <button id="setQuality" class="outline">HIGH</button>
-        </div>
-        <div class="setting-row">
-          <span>AI Difficulty</span>
-          <button id="setDifficulty" class="outline">NORMAL</button>
-        </div>
+        <div class="setting-row"><span>Control Mode</span><button id="setCtrlMode" class="outline">CORNERS</button></div>
+        <div class="setting-row"><span>Graphics (RAM)</span><button id="setQuality" class="outline">HIGH</button></div>
+        <div class="setting-row"><span>AI Difficulty</span><button id="setDifficulty" class="outline">NORMAL</button></div>
         <div class="setting-row">
           <span>Audio &amp; FPS</span>
           <div class="mini-row">
@@ -331,21 +357,13 @@
             <button id="setFps" class="outline">FPS: OFF</button>
           </div>
         </div>
-        <div class="setting-row">
-          <span>Touch Opacity</span>
-          <input id="setOpacity" type="range" min="15" max="100" value="55">
-        </div>
-        <div class="setting-row">
-          <span>Touch Size</span>
-          <input id="setScale" type="range" min="80" max="135" value="100">
-        </div>
+        <div class="setting-row"><span>Touch Opacity</span><input id="setOpacity" type="range" min="15" max="100" value="55"></div>
+        <div class="setting-row"><span>Touch Size</span><input id="setScale" type="range" min="80" max="135" value="100"></div>
       </div>
-
       <div class="remap-section">
         <p class="eyebrow">CUSTOM P1 KEYBINDS (CLICK ANY ACTION TO REBIND)</p>
         <div id="remapGrid" class="remap-grid"></div>
       </div>
-
       <div class="button-row">
         <button id="resetSettings" class="outline">RESET DEFAULTS</button>
         <button id="closeSettings">SAVE &amp; CLOSE</button>
@@ -360,7 +378,7 @@
       <h2 id="winner">VICTORY</h2>
       <p id="overStats" class="note"></p>
       <div class="button-row">
-        <button id="rematch">REMATCH / NEXT</button>
+        <button id="rematch">REMATCH / RETRY</button>
         <button id="mainMenu" class="outline">MAIN MENU</button>
       </div>
     </div>
