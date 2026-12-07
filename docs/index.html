@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#07040a">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>SHADOW WARFARE // ANIME ECLIPSE 3D (750+ FIGHTERS)</title>
+  <title>SHADOW WARFARE // ANIME ECLIPSE 3D</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
@@ -30,7 +30,7 @@
     </div>
   </section>
 
-  <!-- 3D Viewport + Screen FX Layers -->
+  <!-- 3D Viewport + Screen FX -->
   <div id="viewport" aria-label="Shadow Warfare 3D Arena"></div>
   <div id="parryFlash" aria-hidden="true"></div>
   <div id="domainVignette" aria-hidden="true"></div>
@@ -69,7 +69,7 @@
         <span id="rounds2">◇ ◇</span>
         <div class="right-align">
           <span id="form2Label" class="form-tag">Base</span>
-          <strong id="name2" class="p2name">SATORU GOJO</strong>
+          <strong id="name2" class="p2name">SON GOKU</strong>
         </div>
       </div>
       <div class="bar hp-bar">
@@ -86,57 +86,82 @@
     </section>
   </header>
 
-  <!-- 3D Open-City Story HUD -->
+  <!-- 3D Living City HUD -->
   <header id="cityHud" class="city-hud hidden">
     <div class="city-card">
       <div class="city-top">
-        <strong class="p1name">OPEN-WORLD TOWN</strong>
-        <span id="cityCompass" class="compass-pill">N · 24m</span>
+        <strong class="p1name">ECLIPSE CITY</strong>
+        <div class="mini-row">
+          <span id="cityXpPill" class="xp-pill">0 XP</span>
+          <span id="cityCompass" class="compass-pill">N · 18m</span>
+        </div>
       </div>
       <div class="bar city-hp-bar"><div id="cityHpFill" class="fill hp1"></div></div>
-      <p id="cityObjective" class="city-obj">Find the Informant NPC (Green Marker)</p>
+      <p id="cityObjective" class="city-obj">Roam City · Talk to glowing Quest NPCs or the Blue Dojo Master</p>
     </div>
     <div class="city-actions">
-      <button id="cityPromptBtn" class="gold-btn hidden" type="button">💬 TALK TO NPC</button>
-      <button id="btnExitCity" class="outline small-pad" type="button">EXIT TOWN</button>
+      <button id="cityPromptBtn" class="gold-btn hidden" type="button">💬 INTERACT</button>
+      <button id="btnCityTimeline" class="cyan-btn small-pad" type="button">🗺 TIMELINE</button>
+      <button id="btnExitCity" class="outline small-pad" type="button">EXIT</button>
     </div>
   </header>
 
-  <!-- NPC Quest Dialogue Box -->
+  <!-- NPC Quest / Citizen Dialogue Box -->
   <section id="npcDialogue" class="overlay">
     <div class="panel npc-panel">
-      <p class="eyebrow">TOWN INFORMANT INTEL</p>
+      <p class="eyebrow">ECLIPSE CITY INTEL</p>
       <h2 id="npcSpeaker">INFORMANT</h2>
       <p id="npcText" class="npc-quote"></p>
       <p id="npcObjective" class="note gold-txt"></p>
       <div class="button-row">
-        <button id="btnNpcClose">MARK WAYPOINT &amp; GO</button>
+        <button id="btnNpcClose">UNDERSTOOD</button>
       </div>
     </div>
   </section>
 
-  <!-- COD Hitmarker, Tactical Callouts & Round Announcer -->
+  <!-- Grand Dojo Training & Power-Up Modal -->
+  <section id="dojoModal" class="overlay">
+    <div class="panel browser-panel">
+      <p class="eyebrow">DOJO MASTER TRAINING · TRAIN TO UNLOCK POWERS &amp; FIGHTERS</p>
+      <h2>GRAND DOJO MASTER</h2>
+      <p id="dojoXpBanner" class="gold-txt" style="font-weight:900;margin:0 0 10px;">TRAINING XP: 0</p>
+
+      <div class="button-row">
+        <button id="btnDojoSpar" class="pink">🥋 START SPARRING MATCH (+80 XP WIN / +30 XP EFFORT)</button>
+        <button id="dojoTabForms" class="outline">TRAIN MY FORMS (120 XP)</button>
+        <button id="dojoTabChars" class="outline">RECRUIT LOCKED FIGHTERS (100 XP)</button>
+      </div>
+
+      <input id="dojoSearch" type="text" placeholder="Search locked character or form to unlock with Training XP..." autocomplete="off">
+      <p id="dojoHint" class="note"></p>
+      <div id="dojoGrid" class="fighter-grid"></div>
+
+      <div class="button-row">
+        <button id="closeDojo">RETURN</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hitmarker, Callouts & Announcer -->
   <div id="hitmarker" aria-hidden="true">✕</div>
   <div id="callout" aria-live="polite"></div>
   <div id="announcement" aria-live="polite"></div>
 
-  <!-- Top-Right Quick Bar + PUBG-Style Live Voice & Chat Controls -->
+  <!-- Top-Right Quick Bar + PUBG-Style Live Voice & Chat -->
   <div id="quickBar">
-    <button id="btnMic" class="small-button mic-btn hidden" type="button" title="Toggle Live Voice Mic">🎤 OFF</button>
-    <button id="btnSpeaker" class="small-button mic-btn hidden" type="button" title="Mute Opponent Audio">🔊 ON</button>
-    <button id="btnChatToggle" class="small-button hidden" type="button" title="In-Game Chat">💬</button>
-    <button id="btnSettingsHud" class="small-button" type="button" title="GOAT Settings">⚙</button>
-    <button id="pauseButton" class="small-button" type="button" title="Pause">Ⅱ</button>
+    <button id="btnMic" class="small-button mic-btn hidden" type="button">🎤 OFF</button>
+    <button id="btnSpeaker" class="small-button mic-btn hidden" type="button">🔊 ON</button>
+    <button id="btnChatToggle" class="small-button hidden" type="button">💬</button>
+    <button id="btnSettingsHud" class="small-button" type="button">⚙</button>
+    <button id="pauseButton" class="small-button" type="button">Ⅱ</button>
   </div>
 
-  <!-- Opponent Speaking Indicator -->
   <div id="voiceBanner" class="voice-banner hidden">
     <span id="voiceDot" class="voice-dot"></span>
     <span id="voiceLabel">VOICE CONNECTED</span>
   </div>
   <audio id="remoteAudio" autoplay playsinline></audio>
 
-  <!-- Collapsible Live Chat Drawer -->
   <aside id="chatDrawer" class="chat-drawer hidden">
     <div class="chat-header">
       <span>ROOM CHAT</span>
@@ -149,7 +174,7 @@
     </form>
   </aside>
 
-  <!-- MODE 1: Clean Corner Touch Controls (Also Moves 360° in Open City!) -->
+  <!-- Corner Touch Controls -->
   <section id="cornerControls" class="touch-layer hidden" aria-label="Corner touch controls">
     <div class="corner tl">
       <button data-control="jump">▲ / JUMP</button>
@@ -171,7 +196,7 @@
     </div>
   </section>
 
-  <!-- MODE 2: Classic Arcade Touch Pad -->
+  <!-- Classic Arcade Touch Pad -->
   <section id="arcadeControls" class="touch-layer hidden" aria-label="Arcade touch controls">
     <div class="arcade-group">
       <button data-control="left">◀</button>
@@ -193,21 +218,21 @@
   <section id="menu" class="overlay">
     <div class="panel menu-panel">
       <div class="menu-topbar">
-        <span id="accountPill" class="account-pill">GUEST · OFFLINE SAVE</span>
+        <span id="accountPill" class="account-pill">GUEST · 13 UNLOCKED · 0 XP</span>
         <div class="mini-row">
           <button id="openAccount" class="outline small-pad">👤 ACCOUNT</button>
           <button id="openLeaderboard" class="outline small-pad">🏆 RANKS</button>
         </div>
       </div>
 
-      <p class="eyebrow">750+ ANIME &amp; MANGA LEGENDS · 3D OPEN-CITY STORY · LIVE VOICE</p>
+      <p class="eyebrow">ANIME TIMELINE PROGRESSION · 3D LIVING CITY · 751 FORMS · VOICE PVP</p>
       <h1>SHADOW <span>ECLIPSE</span> 3D</h1>
 
-      <!-- Fighter, Form, Legendary Weapon & Arena Picker -->
+      <!-- Anime-First Fighter, Form, Weapon & Arena Selector -->
       <div class="selector-grid">
         <div class="pick-card">
-          <span class="p1name">P1 FIGHTER (TAP TO SEARCH 750+)</span>
-          <button id="pickP1" class="outline">MONKEY D. LUFFY</button>
+          <span class="p1name">P1 FIGHTER (CHOOSE BY ANIME)</span>
+          <button id="pickP1" class="outline">🔍 MONKEY D. LUFFY</button>
           <button id="pickP1Form" class="sub-btn">FORM: Monkey D. Luffy</button>
           <button id="pickWeapon" class="sub-btn gold-border">WEAPON: NONE (STORY)</button>
         </div>
@@ -215,54 +240,61 @@
         <div class="pick-card center-card">
           <span class="gold-txt">3D ARENA</span>
           <button id="pickArena" class="outline">ECLIPSE DOJO</button>
-          <div id="fighterMeta" class="meta-box">Class: Brawler · Weakness: Sea-Prism</div>
+          <div id="fighterMeta" class="meta-box">Unlock forms &amp; fighters in Timeline / Dojo!</div>
         </div>
 
         <div class="pick-card">
-          <span class="p2name">P2 / AI FOE (TAP TO SEARCH 750+)</span>
-          <button id="pickP2" class="outline">SATORU GOJO</button>
-          <button id="pickP2Form" class="sub-btn">FORM: Satoru Gojo</button>
-          <div id="p2Meta" class="meta-box">Weakness: Soul / Barrier Pierce</div>
+          <span class="p2name">P2 / AI OPPONENT</span>
+          <button id="pickP2" class="outline">🔍 SON GOKU</button>
+          <button id="pickP2Form" class="sub-btn">FORM: Son Goku</button>
+          <div id="p2Meta" class="meta-box">Only unlocked fighters usable in AI &amp; Online</div>
         </div>
       </div>
 
       <div class="button-row">
-        <button id="openStory">🌆 3D CITY STORY (14 CH)</button>
-        <button id="startAI" class="pink">⚔ QUICK VS AI</button>
+        <button id="openStory">🌆 3D CITY &amp; TIMELINE</button>
+        <button id="openDojoMenu" class="gold-btn">🥋 DOJO TRAIN</button>
+        <button id="startAI" class="pink">⚔ VS AI</button>
         <button id="openOnline" class="cyan-btn">🌐 ONLINE + MIC</button>
       </div>
       <div class="button-row">
         <button id="startSurvival" class="outline">SURVIVAL (<span id="bestWave">0</span>)</button>
         <button id="startLocal" class="outline">2P LOCAL</button>
-        <button id="startTraining" class="outline">TRAINING</button>
-        <button id="openSettings" class="gold-btn">⚙ GOAT SETTINGS</button>
+        <button id="startTraining" class="outline">PRACTICE</button>
+        <button id="openSettings" class="outline">⚙ GOAT SETTINGS</button>
       </div>
-      <p class="note">Tap <b>P1</b> or <b>P2</b> to search all 751 characters! Press <b>T</b> / <b>FORM</b> mid-battle to ascend forms (including Gear 5 Reality Bend).</p>
+      <p class="note">Start with Base Heroes! Beat Canon Bosses in <b>3D City &amp; Timeline</b> (e.g., Lucci → Gear 2, Frieza → SSJ) or train at the <b>Dojo</b> to unlock forms for VS AI &amp; Online.</p>
     </div>
   </section>
 
-  <!-- 750+ Fighter Search & Universe Browser Modal -->
+  <!-- Anime-First Character & Form Browser Modal -->
   <section id="fighterModal" class="overlay">
     <div class="panel browser-panel">
-      <p class="eyebrow">MULTIVERSE CHARACTER SELECT</p>
-      <h2 id="fighterModalTitle">SELECT P1 FIGHTER</h2>
-      <input id="fighterSearch" type="text" placeholder="Search 751 fighters (e.g., Gear Fifth, Imu, Jiren, Sukuna, Goku, Garou)..." autocomplete="off">
-      <div id="universeTabs" class="universe-tabs"></div>
+      <p id="fighterModalEyebrow" class="eyebrow">STEP 1: PICK AN ANIME UNIVERSE OR SEARCH DIRECTLY</p>
+      <h2 id="fighterModalTitle">SELECT ANIME</h2>
+      <div class="inline-field">
+        <button id="btnBackToAnimes" class="outline hidden" type="button">◀ ALL ANIMES</button>
+        <input id="fighterSearch" type="text" placeholder="Search any character, anime, or move (Kamehameha, Gear 5, Hollow Purple)..." autocomplete="off">
+      </div>
       <p id="fighterCount" class="note"></p>
       <div id="fighterGrid" class="fighter-grid"></div>
       <div class="button-row">
-        <button id="btnLoadMoreFighters" class="outline hidden">LOAD MORE FIGHTERS</button>
+        <button id="btnLoadMoreFighters" class="outline hidden">LOAD MORE</button>
         <button id="closeFighterModal">CLOSE</button>
       </div>
     </div>
   </section>
 
-  <!-- 3D Open-City Storyline Campaign Modal -->
+  <!-- 3D Living City & Canon Timeline Modal -->
   <section id="storyModal" class="overlay">
     <div class="panel story-panel">
-      <p class="eyebrow">3D OPEN-CITY CAMPAIGN · ROAM · BOSSES · GUARDED LOOT</p>
-      <h2>14 CHAPTERS OF ECLIPSE</h2>
-      <p class="note">Roam the 3D city, find the green Informant NPC to mark the Boss, defeat the Boss, then slay all guarding juniors BEFORE grabbing the Legendary Weapon!</p>
+      <p class="eyebrow">CANON ANIME TIMELINES · DEFEAT BOSSES &amp; GUARDS TO UNLOCK POWERS</p>
+      <h2>ECLIPSE CITY &amp; TIMELINES</h2>
+      <div class="button-row">
+        <button id="btnFreeRoamCity" class="cyan-btn">🌆 FREE ROAM LIVING 3D CITY</button>
+        <button id="btnStoryDojo" class="gold-btn">🥋 DOJO TRAINING</button>
+      </div>
+      <div id="timelineTabs" class="universe-tabs"></div>
       <div id="storyList" class="story-list"></div>
       <div class="button-row">
         <button id="closeStory" class="outline">BACK TO MENU</button>
@@ -293,10 +325,8 @@
           <button id="btnJoinRoom" class="pink">JOIN ROOM</button>
         </div>
       </div>
-      <p id="onlineStatus" class="note">Share your 4-letter code with a friend. Click 🎤 MIC in-match to talk live!</p>
-      <div class="button-row">
-        <button id="closeOnline" class="outline">BACK</button>
-      </div>
+      <p id="onlineStatus" class="note">You enter Online PvP with your selected unlocked fighter &amp; form. Tap 🎤 MIC in-match to talk live!</p>
+      <div class="button-row"><button id="closeOnline" class="outline">BACK</button></div>
     </div>
   </section>
 
@@ -322,12 +352,12 @@
           <button id="btnLogout" class="outline">LOGOUT</button>
         </div>
       </div>
-      <p id="authStatus" class="note">Login saves your Story Chapters, Legendary Weapons, and ELO across devices.</p>
+      <p id="authStatus" class="note">Login saves your Unlocked Characters, Forms, Weapons, and ELO across devices.</p>
       <div class="button-row"><button id="closeAccount" class="outline">CLOSE</button></div>
     </div>
   </section>
 
-  <!-- Global Leaderboard Modal -->
+  <!-- Leaderboard Modal -->
   <section id="leaderboardModal" class="overlay">
     <div class="panel">
       <p class="eyebrow">GLOBAL RANKINGS</p>
@@ -378,7 +408,7 @@
       <h2 id="winner">VICTORY</h2>
       <p id="overStats" class="note"></p>
       <div class="button-row">
-        <button id="rematch">REMATCH / RETRY</button>
+        <button id="rematch">REMATCH / CONTINUE</button>
         <button id="mainMenu" class="outline">MAIN MENU</button>
       </div>
     </div>
