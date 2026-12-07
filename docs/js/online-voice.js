@@ -1,5 +1,8 @@
-// LAYER 4: Render Cloud Auth, ELO Leaderboard, WebSocket Matchmaking, Live Chat & WebRTC PUBG Voice Mic
+// LAYER 4: Render Auth, Cloud Saves, Leaderboard, Rooms, Chat & Fixed PUBG Live Voice (WebRTC + Auto WS Relay)
 import { cfg, profile, STORAGE_KEYS, saveSettings, mergeServerProfile } from "./config.js";
+
+const RELAY_SAMPLE_RATE = 8000;
+const RELAY_CHUNK_SAMPLES = 1200; // 150ms chunks (~8 KB/sec)
 
 class OnlineVoiceManager {
   constructor() {
@@ -10,14 +13,27 @@ class OnlineVoiceManager {
     this.opponentName = "Opponent";
     this.handlers = {};
 
-    // PUBG-Style WebRTC Voice State
+    // WebRTC Voice State
     this.voicePC = null;
     this.localStream = null;
     this.micEnabled = false;
     this.speakerEnabled = true;
-    this.micAnalyzer = null;
-    this.micData = null;
     this.remoteAudioEl = null;
+    this.pendingIce = [];
+    this.p2pConnected = false;
+    this.makingOffer = false;
+
+    // Automatic WebSocket Voice Relay Fallback (guarantees voice works on 4G/5G CGNAT)
+    this.captureCtx = null;
+    this.captureNode = null;
+    this.captureGain = null;
+    this.captureSource = null;
+    this.relayBuffer = [];
+    this.playCtx = null;
+    this.nextPlayTime = 0;
+
+    // Unlock mobile audio playback on first screen tap so incoming voice is never muted by Chrome/Safari
+    window.addEventListener("pointerdown", () => this.unlockVoicePlayback(), { passive: true });
   }
 
   on(event, fn) { this.handlers[event] = fn; }
@@ -30,6 +46,22 @@ class OnlineVoiceManager {
   setServerUrl(url) {
     cfg.serverUrl = String(url || "").trim().replace(/\/+$/, "");
     saveSettings();
+  }
+
+  unlockVoicePlayback() {
+    try {
+      if (!this.playCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.playCtx = new AC();
+      }
+      if (this.playCtx && this.playCtx.state === "suspended") {
+        this.playCtx.resume().catch(() => {});
+      }
+      if (this.remoteAudioEl && this.remoteAudioEl.srcObject && this.remoteAudioEl.paused) {
+        this.remoteAudioEl.muted = !this.speakerEnabled;
+        this.remoteAudioEl.play().catch(() => {});
+      }
+    } catch (_) {}
   }
 
   // --- REST API (Auth, Cloud Saves, Match Results, Global Leaderboard) ---
@@ -48,9 +80,7 @@ class OnlineVoiceManager {
     return data;
   }
 
-  async checkHealth() {
-    return this.api("/health", "GET");
-  }
+  async checkHealth() { return this.api("/health", "GET"); }
 
   async register(username, password) {
     const data = await this.api("/api/register", "POST", { username, password });
@@ -128,26 +158,23 @@ class OnlineVoiceManager {
   }
 
   async createRoom({ fighter, form, weapon, arena }) {
+    this.unlockVoicePlayback();
     await this.connectSocket();
     this.sendWS({
       type: "CREATE_ROOM",
       name: profile.username || "Host",
-      fighter,
-      form,
-      weapon,
-      arena
+      fighter, form, weapon, arena
     });
   }
 
   async joinRoom(code, { fighter, form, weapon }) {
+    this.unlockVoicePlayback();
     await this.connectSocket();
     this.sendWS({
       type: "JOIN_ROOM",
       code: String(code || "").toUpperCase().trim(),
       name: profile.username || "Guest",
-      fighter,
-      form,
-      weapon
+      fighter, form, weapon
     });
   }
 
@@ -174,8 +201,8 @@ class OnlineVoiceManager {
         this.roomCode = msg.code;
         this.opponentName = msg.opponent || "Opponent";
         this.emit("matchReady", msg);
-        // Host initiates silent WebRTC voice channel immediately so PUBG mic toggle is instant
-        if (this.role === "host") this.initVoiceConnection(true);
+        // Prepare peer connection on both sides cleanly without duplicate transceivers
+        this.ensurePeerConnection();
         break;
       case "GAME_INPUT":
         this.emit("gameInput", msg.data);
@@ -202,7 +229,11 @@ class OnlineVoiceManager {
         this.handleVoiceAnswer(msg.sdp);
         break;
       case "VOICE_ICE":
-        this.handleVoiceIce(msg.candidate);
+        if (msg.relayAudio) {
+          this.playRelayedAudio(msg.relayAudio, msg.sr || RELAY_SAMPLE_RATE);
+        } else {
+          this.handleVoiceIce(msg.candidate);
+        }
         break;
       case "OPPONENT_LEFT":
         this.stopVoice();
@@ -214,15 +245,19 @@ class OnlineVoiceManager {
     }
   }
 
-  // --- PUBG-Style Live Voice Mic (WebRTC Audio Stream with Echo Cancellation) ---
-  async ensurePeerConnection() {
+  // --- Fixed WebRTC Voice Connection (Perfect Negotiation + Proper MediaStream + ICE Queue) ---
+  ensurePeerConnection() {
     if (this.voicePC) return this.voicePC;
     this.remoteAudioEl = document.getElementById("remoteAudio");
+    this.pendingIce = [];
+    this.p2pConnected = false;
 
     const pc = new RTCPeerConnection({
       iceServers: [
         { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun1.l.google.com:19302" }
+        { urls: "stun:stun1.l.google.com:19302" },
+        { urls: "stun:stun2.l.google.com:19302" },
+        { urls: "stun:stun.cloudflare.com:3478" }
       ]
     });
 
@@ -230,38 +265,63 @@ class OnlineVoiceManager {
       if (e.candidate) this.sendWS({ type: "VOICE_ICE", candidate: e.candidate });
     };
 
+    pc.oniceconnectionstatechange = () => {
+      const st = pc.iceConnectionState;
+      this.p2pConnected = (st === "connected" || st === "completed");
+      if (this.p2pConnected) this.emit("voiceConnected");
+    };
+
+    // FIX 1: Always wrap e.track into a MediaStream if e.streams[0] is missing!
     pc.ontrack = (e) => {
-      if (this.remoteAudioEl && e.streams[0]) {
-        this.remoteAudioEl.srcObject = e.streams[0];
+      const stream = (e.streams && e.streams[0]) ? e.streams[0] : new MediaStream([e.track]);
+      if (this.remoteAudioEl) {
+        this.remoteAudioEl.srcObject = stream;
         this.remoteAudioEl.muted = !this.speakerEnabled;
+        this.remoteAudioEl.volume = 1.0;
         this.remoteAudioEl.play().catch(() => {});
-        this.emit("voiceConnected");
+      }
+      this.emit("voiceConnected");
+    };
+
+    pc.onnegotiationneeded = async () => {
+      try {
+        this.makingOffer = true;
+        const offer = await pc.createOffer();
+        if (pc.signalingState !== "stable") return;
+        await pc.setLocalDescription(offer);
+        this.sendWS({ type: "VOICE_OFFER", sdp: pc.localDescription });
+      } catch (err) {
+        console.warn("Voice negotiation warning:", err.message);
+      } finally {
+        this.makingOffer = false;
       }
     };
 
-    // Reserve audio transceiver so mic can be toggled ON at any moment mid-fight
-    pc.addTransceiver("audio", { direction: "sendrecv" });
     this.voicePC = pc;
     return pc;
   }
 
-  async initVoiceConnection(isInitiator) {
-    try {
-      const pc = await this.ensurePeerConnection();
-      if (isInitiator) {
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        this.sendWS({ type: "VOICE_OFFER", sdp: pc.localDescription });
-      }
-    } catch (err) {
-      console.warn("Voice init warning:", err.message);
+  async flushPendingIce() {
+    if (!this.voicePC || !this.voicePC.remoteDescription) return;
+    while (this.pendingIce.length) {
+      const c = this.pendingIce.shift();
+      try { await this.voicePC.addIceCandidate(new RTCIceCandidate(c)); } catch (_) {}
     }
   }
 
   async handleVoiceOffer(sdp) {
     try {
-      const pc = await this.ensurePeerConnection();
+      const pc = this.ensurePeerConnection();
+      const polite = this.role === "guest";
+      const offerCollision = this.makingOffer || pc.signalingState !== "stable";
+
+      if (offerCollision) {
+        if (!polite) return; // Host ignores colliding offer; Guest rolls back cleanly
+        await pc.setLocalDescription({ type: "rollback" });
+      }
+
       await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+      await this.flushPendingIce();
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
       this.sendWS({ type: "VOICE_ANSWER", sdp: pc.localDescription });
@@ -272,39 +332,139 @@ class OnlineVoiceManager {
 
   async handleVoiceAnswer(sdp) {
     try {
-      if (this.voicePC) await this.voicePC.setRemoteDescription(new RTCSessionDescription(sdp));
-    } catch (_) {}
+      if (!this.voicePC || this.voicePC.signalingState !== "have-local-offer") return;
+      await this.voicePC.setRemoteDescription(new RTCSessionDescription(sdp));
+      await this.flushPendingIce();
+    } catch (err) {
+      console.warn("Voice answer error:", err.message);
+    }
   }
 
   async handleVoiceIce(candidate) {
+    if (!candidate) return;
     try {
-      if (this.voicePC && candidate) await this.voicePC.addIceCandidate(new RTCIceCandidate(candidate));
+      const pc = this.ensurePeerConnection();
+      if (pc.remoteDescription && pc.remoteDescription.type) {
+        await pc.addIceCandidate(new RTCIceCandidate(candidate));
+      } else {
+        this.pendingIce.push(candidate);
+      }
     } catch (_) {}
   }
 
+  // --- Backup Low-Bandwidth WebSocket Voice Relay (Activates Automatically if P2P is Blocked) ---
+  startRelayCapture() {
+    if (this.captureCtx || !this.localStream) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.captureCtx = new AC();
+      this.captureSource = this.captureCtx.createMediaStreamSource(this.localStream);
+      this.captureNode = this.captureCtx.createScriptProcessor(2048, 1, 1);
+      this.captureGain = this.captureCtx.createGain();
+      this.captureGain.gain.value = 0; // Prevents hearing your own echo
+
+      const srcRate = this.captureCtx.sampleRate || 48000;
+      const ratio = srcRate / RELAY_SAMPLE_RATE;
+      this.relayBuffer = [];
+
+      this.captureNode.onaudioprocess = (ev) => {
+        // Only send over WebSocket relay when mic is ON AND direct WebRTC P2P is not connected
+        if (!this.micEnabled || this.p2pConnected || !this.roomCode) return;
+
+        const input = ev.inputBuffer.getChannelData(0);
+        for (let pos = 0; pos < input.length; pos += ratio) {
+          this.relayBuffer.push(input[Math.floor(pos)]);
+        }
+
+        if (this.relayBuffer.length >= RELAY_CHUNK_SAMPLES) {
+          const chunk = this.relayBuffer.splice(0, RELAY_CHUNK_SAMPLES);
+          // Simple noise gate so background silence isn't sent
+          let peak = 0;
+          for (let i = 0; i < chunk.length; i++) {
+            const a = Math.abs(chunk[i]);
+            if (a > peak) peak = a;
+          }
+          if (peak < 0.012) return;
+
+          // Companded 8-bit encoding for crisp speech at ~8 KB/s
+          let bin = "";
+          for (let i = 0; i < chunk.length; i++) {
+            const s = Math.max(-1, Math.min(1, chunk[i]));
+            const comp = (s < 0 ? -1 : 1) * Math.sqrt(Math.abs(s));
+            const u8 = Math.max(0, Math.min(255, Math.round((comp * 0.5 + 0.5) * 255)));
+            bin += String.fromCharCode(u8);
+          }
+          this.sendWS({ type: "VOICE_ICE", relayAudio: btoa(bin), sr: RELAY_SAMPLE_RATE });
+        }
+      };
+
+      this.captureSource.connect(this.captureNode);
+      this.captureNode.connect(this.captureGain);
+      this.captureGain.connect(this.captureCtx.destination);
+    } catch (err) {
+      console.warn("Relay capture init skipped:", err.message);
+    }
+  }
+
+  playRelayedAudio(b64, sampleRate) {
+    if (!this.speakerEnabled || this.p2pConnected) return;
+    try {
+      this.unlockVoicePlayback();
+      const ctx = this.playCtx;
+      if (!ctx) return;
+
+      const bin = atob(b64);
+      const len = bin.length;
+      const buf = ctx.createBuffer(1, len, sampleRate);
+      const out = buf.getChannelData(0);
+
+      for (let i = 0; i < len; i++) {
+        const norm = (bin.charCodeAt(i) / 255) * 2 - 1;
+        out[i] = (norm < 0 ? -1 : 1) * norm * norm;
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+
+      const now = ctx.currentTime;
+      if (this.nextPlayTime < now || this.nextPlayTime > now + 0.5) {
+        this.nextPlayTime = now + 0.04;
+      }
+      src.start(this.nextPlayTime);
+      this.nextPlayTime += buf.duration;
+    } catch (_) {}
+  }
+
+  // --- PUBG-Style Toggle Mic & Speaker ---
   async toggleMic() {
     if (!this.roomCode) return false;
+    this.unlockVoicePlayback();
+
     try {
-      const pc = await this.ensurePeerConnection();
+      const pc = this.ensurePeerConnection();
       if (!this.localStream) {
         this.localStream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
           video: false
         });
-        const track = this.localStream.getAudioTracks()[0];
-        const sender = pc.getSenders().find((s) => s.track?.kind === "audio" || !s.track);
-        if (sender) await sender.replaceTrack(track);
-        else pc.addTrack(track, this.localStream);
-
-        // Renegotiate so opponent hears newly enabled mic
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        this.sendWS({ type: "VOICE_OFFER", sdp: pc.localDescription });
         this.micEnabled = true;
+
+        // Attach audio track to WebRTC PC (triggers onnegotiationneeded automatically)
+        this.localStream.getAudioTracks().forEach((track) => {
+          pc.addTrack(track, this.localStream);
+        });
+
+        // Start automatic WebSocket relay backup (stays silent if WebRTC P2P connects)
+        this.startRelayCapture();
       } else {
         this.micEnabled = !this.micEnabled;
         this.localStream.getAudioTracks().forEach((t) => { t.enabled = this.micEnabled; });
+        if (this.captureCtx && this.captureCtx.state === "suspended" && this.micEnabled) {
+          this.captureCtx.resume().catch(() => {});
+        }
       }
+
       this.sendWS({ type: "MIC_STATE", active: this.micEnabled, sender: profile.username });
       return this.micEnabled;
     } catch (err) {
@@ -315,11 +475,16 @@ class OnlineVoiceManager {
 
   toggleSpeaker() {
     this.speakerEnabled = !this.speakerEnabled;
+    this.unlockVoicePlayback();
     if (this.remoteAudioEl) this.remoteAudioEl.muted = !this.speakerEnabled;
     return this.speakerEnabled;
   }
 
   stopVoice() {
+    if (this.captureNode) { try { this.captureNode.disconnect(); } catch (_) {} this.captureNode = null; }
+    if (this.captureSource) { try { this.captureSource.disconnect(); } catch (_) {} this.captureSource = null; }
+    if (this.captureGain) { try { this.captureGain.disconnect(); } catch (_) {} this.captureGain = null; }
+    if (this.captureCtx) { try { this.captureCtx.close(); } catch (_) {} this.captureCtx = null; }
     if (this.localStream) {
       this.localStream.getTracks().forEach((t) => t.stop());
       this.localStream = null;
@@ -328,6 +493,10 @@ class OnlineVoiceManager {
       this.voicePC.close();
       this.voicePC = null;
     }
+    if (this.remoteAudioEl) this.remoteAudioEl.srcObject = null;
+    this.pendingIce = [];
+    this.relayBuffer = [];
+    this.p2pConnected = false;
     this.micEnabled = false;
   }
 }
