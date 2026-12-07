@@ -1,4 +1,4 @@
-// LAYER 8: Main Controller — Anime-First Picker, Strict Unlock Rules, Living 3D City & Dojo Training
+// LAYER 8: Main Controller — Minecraft D-Pad City, 3D Sandbox Camera, Anime-First Picker & Strict Unlocks
 import {
   ARENAS, DEFAULT_P2_KEYS, cfg, profile,
   saveSettings, resetSettingsToDefault, saveProfileLocal,
@@ -43,7 +43,7 @@ export async function initGame() {
   let activeArc = null;
   let prevModeSettings = "menu";
   let dojoReturnMode = "menu";
-  let dojoTab = "forms"; // "forms" | "chars"
+  let dojoTab = "forms";
   let timelineFilter = "ALL";
 
   let round = 1, wins1 = 0, wins2 = 0, timer = 99, timerTicks = 0, survivalWave = 1;
@@ -60,6 +60,9 @@ export async function initGame() {
   const prevPadBtns = [{}, {}];
   let remoteInput = emptyInput();
 
+  // Minecraft Cross D-Pad + City Action Touch State
+  const cityPad = { up: false, down: false, left: false, right: false, dash: false, light: false, heavy: false, interact: false };
+
   const overlays = [
     "menu", "fighterModal", "storyModal", "dojoModal", "npcDialogue",
     "onlineModal", "accountModal", "leaderboardModal", "settingsModal", "gameOver", "pauseMenu"
@@ -68,9 +71,25 @@ export async function initGame() {
     overlays.forEach((k) => $(k).classList.toggle("active", k === id));
   }
 
+  function syncTouchLayers() {
+    const inCity = mode === "city";
+    const touchOn = cfg.ctrlMode !== "OFF";
+    $("cityControls").classList.toggle("hidden", !(inCity && touchOn));
+    $("cornerControls").classList.toggle("hidden", inCity || cfg.ctrlMode !== "CORNERS");
+    $("arcadeControls").classList.toggle("hidden", inCity || cfg.ctrlMode !== "ARCADE");
+  }
+
   function setHudMode(inCity) {
     $("hud").classList.toggle("hidden", inCity);
     $("cityHud").classList.toggle("hidden", !inCity);
+    $("quickBar").classList.toggle("hidden", inCity);
+    syncTouchLayers();
+  }
+
+  function refreshCamButtons() {
+    $("btnCamMode").textContent = `👁 ${city.camMode}`;
+    $("btnCamLock").textContent = city.camLocked ? "🔒 LOCK" : "🔓 FREE";
+    $("btnCamLock").classList.toggle("locked", city.camLocked);
   }
 
   function showCallout(text, color = "#ffd34d") {
@@ -107,7 +126,6 @@ export async function initGame() {
   sim.on("hit", popHitmarker);
   sim.on("parry", triggerParryFlash);
 
-  // Guard: Ensures P1 (and P2 in PvP/AI) never enters combat with a locked character or form
   function validateUnlockedSelection(slot = "p1") {
     const char = FIGHTERS[slot === "p1" ? p1Id : p2Id];
     const formIdx = slot === "p1" ? p1FormIdx : p2FormIdx;
@@ -121,6 +139,83 @@ export async function initGame() {
     }
     return true;
   }
+
+  // --- Multi-Touch Free-Look & Pinch-to-Zoom on 3D City Viewport ---
+  const vp = $("viewport");
+  const camPointers = new Map();
+  let lastPinchDist = 0;
+
+  vp.addEventListener("pointerdown", (e) => {
+    if (mode !== "city" || !city.active) return;
+    vp.setPointerCapture(e.pointerId);
+    camPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (camPointers.size === 2) {
+      const pts = [...camPointers.values()];
+      lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  });
+
+  vp.addEventListener("pointermove", (e) => {
+    if (mode !== "city" || !camPointers.has(e.pointerId)) return;
+    const prev = camPointers.get(e.pointerId);
+    const dx = e.clientX - prev.x;
+    const dy = e.clientY - prev.y;
+    camPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (camPointers.size === 1) {
+      city.rotateCamera(dx, dy);
+    } else if (camPointers.size === 2) {
+      const pts = [...camPointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinchDist > 0) city.adjustZoom((lastPinchDist - d) * 0.04);
+      lastPinchDist = d;
+      refreshCamButtons();
+    }
+  });
+
+  const endCamPointer = (e) => {
+    camPointers.delete(e.pointerId);
+    if (camPointers.size < 2) lastPinchDist = 0;
+  };
+  vp.addEventListener("pointerup", endCamPointer);
+  vp.addEventListener("pointercancel", endCamPointer);
+  vp.addEventListener("lostpointercapture", endCamPointer);
+
+  vp.addEventListener("wheel", (e) => {
+    if (mode !== "city" || !city.active) return;
+    e.preventDefault();
+    city.adjustZoom(Math.sign(e.deltaY) * 1.4);
+    refreshCamButtons();
+  }, { passive: false });
+
+  // --- Minecraft-Style Cross D-Pad & City Action Touch Events ---
+  document.querySelectorAll("[data-city-dir]").forEach((btn) => {
+    const dir = btn.dataset.cityDir;
+    btn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      btn.setPointerCapture(e.pointerId);
+      btn.classList.add("pressed");
+      cityPad[dir] = true;
+    });
+    const release = () => { btn.classList.remove("pressed"); cityPad[dir] = false; };
+    btn.addEventListener("pointerup", release);
+    btn.addEventListener("pointercancel", release);
+    btn.addEventListener("lostpointercapture", release);
+  });
+
+  document.querySelectorAll("[data-city-act]").forEach((btn) => {
+    const act = btn.dataset.cityAct;
+    btn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      btn.classList.add("pressed");
+      cityPad[act] = true;
+    });
+    const release = () => btn.classList.remove("pressed");
+    btn.addEventListener("pointerup", release);
+    btn.addEventListener("pointercancel", release);
+  });
 
   // --- Living 3D City Events ---
   city.on("toast", ({ text, color }) => showCallout(text, color));
@@ -150,6 +245,7 @@ export async function initGame() {
   city.on("startBossDuel", (arc) => {
     activeArc = arc;
     gameType = "story";
+    mode = "fight";
     setHudMode(false);
     arenaIdx = arc.arena;
     engine.buildArena(arenaIdx);
@@ -166,8 +262,8 @@ export async function initGame() {
   });
 
   city.on("lootCollected", ({ arc, weapon }) => {
-    setHudMode(false);
     mode = "over";
+    setHudMode(false);
     grantUnlocks({
       chars: arc.unlockChars || [],
       forms: arc.unlockForms || [],
@@ -188,8 +284,8 @@ export async function initGame() {
   });
 
   city.on("playerKilledInCity", (arc) => {
-    setHudMode(false);
     mode = "over";
+    setHudMode(false);
     showGameOver(
       "AMBUSHED IN CITY",
       "KILLED BY BOSS GUARDS",
@@ -227,7 +323,6 @@ export async function initGame() {
     grid.innerHTML = "";
     $("btnLoadMoreFighters").classList.add("hidden");
 
-    // STEP 3: FORM PICKER FOR SELECTED CHARACTER
     if (browserStep === "form") {
       const char = FIGHTERS[browserTarget === "p1" ? p1Id : p2Id];
       const activeIdx = browserTarget === "p1" ? p1FormIdx : p2FormIdx;
@@ -272,7 +367,6 @@ export async function initGame() {
       return;
     }
 
-    // STEP 1: ANIME UNIVERSE CARDS (Unless the user typed a direct search query!)
     if (browserStep === "anime" && !q) {
       $("fighterModalEyebrow").textContent = "STEP 1: PICK AN ANIME TO SEE ONLY ITS CHARACTERS";
       $("fighterModalTitle").textContent = browserTarget === "p1" ? "CHOOSE P1 ANIME" : "CHOOSE P2 ANIME";
@@ -301,18 +395,12 @@ export async function initGame() {
       return;
     }
 
-    // STEP 2: CHARACTERS INSIDE CHOSEN ANIME (OR GLOBAL SEARCH RESULTS)
-    $("fighterModalEyebrow").textContent = selectedAnime
-      ? `${selectedAnime.toUpperCase()} ROSTER (UNLOCKED FIRST)`
-      : "GLOBAL SEARCH RESULTS";
-    $("fighterModalTitle").textContent = selectedAnime
-      ? `${selectedAnime.toUpperCase()} FIGHTERS`
-      : "SEARCH RESULTS";
+    $("fighterModalEyebrow").textContent = selectedAnime ? `${selectedAnime.toUpperCase()} ROSTER (UNLOCKED FIRST)` : "GLOBAL SEARCH RESULTS";
+    $("fighterModalTitle").textContent = selectedAnime ? `${selectedAnime.toUpperCase()} FIGHTERS` : "SEARCH RESULTS";
     $("btnBackToAnimes").classList.remove("hidden");
 
     const filtered = ALL_CHARACTER_LIST.filter((c) => {
-      if (selectedAnime && !q && c.anime !== selectedAnime) return false;
-      if (selectedAnime && q && c.anime !== selectedAnime) return false;
+      if (selectedAnime && c.anime !== selectedAnime) return false;
       if (!q) return true;
       if (c.displayName.toLowerCase().includes(q) || c.anime.toLowerCase().includes(q)) return true;
       return c.forms.some((f) =>
@@ -374,7 +462,6 @@ export async function initGame() {
     grid.innerHTML = "";
 
     if (dojoTab === "forms") {
-      // Show all locked forms of ALL unlocked characters (prioritizing P1 first)
       const candidates = [];
       for (const c of ALL_CHARACTER_LIST) {
         if (!isCharUnlocked(c)) continue;
@@ -418,7 +505,6 @@ export async function initGame() {
         grid.appendChild(tile);
       }
     } else {
-      // Recruit ANY locked character across all 13 animes for 100 XP
       const lockedChars = ALL_CHARACTER_LIST.filter((c) => {
         if (isCharUnlocked(c)) return false;
         if (!q) return true;
@@ -465,9 +551,7 @@ export async function initGame() {
     const wepId = equippedWeaponIdx >= 0 ? unlockedWeps[equippedWeaponIdx] : null;
     sim.p1.setLoadout(p1Id, p1FormIdx, wepId);
 
-    // Random sparring partner from the same anime or multiverse
-    const pool = ALL_CHARACTER_LIST;
-    const sparChar = pool[Math.floor(Math.random() * pool.length)];
+    const sparChar = ALL_CHARACTER_LIST[Math.floor(Math.random() * ALL_CHARACTER_LIST.length)];
     sim.p2.setLoadout(sparChar.id, 0, null);
     $("modeBadge").textContent = "DOJO TRAINING";
     startMatchFlow("fight");
@@ -521,8 +605,8 @@ export async function initGame() {
     setOverlay(null);
     setOnlineHudVisible(false);
     setHudMode(true);
-    const p1Spec = FIGHTERS[p1Id];
-    city.enterCity(arc, p1Spec?.forms[p1FormIdx]?.color || 0x00eaff);
+    refreshCamButtons();
+    city.enterCity(arc);
   }
 
   // --- Menu Pickers & Account Pill ---
@@ -531,7 +615,6 @@ export async function initGame() {
   }
 
   function refreshMenuUI() {
-    // Safety fallback if a selected char/form became locked after account switch
     if (!isCharUnlocked(FIGHTERS[p1Id])) { p1Id = findFighterId("Monkey D. Luffy"); p1FormIdx = 0; }
     if (!isFormUnlocked(FIGHTERS[p1Id], p1FormIdx)) p1FormIdx = 0;
     if (!isCharUnlocked(FIGHTERS[p2Id])) { p2Id = findFighterId("Son Goku"); p2FormIdx = 0; }
@@ -575,8 +658,6 @@ export async function initGame() {
   function applySettings() {
     document.documentElement.style.setProperty("--touch-alpha", cfg.touchOpacity / 100);
     document.documentElement.style.setProperty("--touch-scale", cfg.touchScale / 100);
-    $("cornerControls").classList.toggle("hidden", cfg.ctrlMode !== "CORNERS");
-    $("arcadeControls").classList.toggle("hidden", cfg.ctrlMode !== "ARCADE");
     $("fpsCounter").classList.toggle("hidden", !cfg.showFps);
 
     $("setCtrlMode").textContent = cfg.ctrlMode;
@@ -589,6 +670,7 @@ export async function initGame() {
     $("setScale").value = cfg.touchScale;
     $("serverUrlInput").value = cfg.serverUrl || "";
 
+    syncTouchLayers();
     engine.applyQuality();
     renderRemapGrid();
     saveSettings();
@@ -622,6 +704,7 @@ export async function initGame() {
 
   function startMatchFlow(targetMode) {
     unlockAudio();
+    mode = targetMode;
     setHudMode(false);
     wins1 = 0; wins2 = 0; round = 1;
     setOverlay(null);
@@ -709,6 +792,7 @@ export async function initGame() {
         if (gameType === "story" && activeArc && p1Won) {
           mode = "city";
           setHudMode(true);
+          refreshCamButtons();
           city.spawnGuardedLootAfterBoss();
           return;
         }
@@ -800,12 +884,17 @@ export async function initGame() {
       if (!modalBlocking) {
         const in1 = readInput(cfg.p1Keys, 0);
         city.step({
-          left: in1.left, right: in1.right,
-          up: keys.has(cfg.p1Keys.jump), down: in1.block,
-          dash: in1.dash, light: in1.light, heavy: in1.heavy,
-          interact: justPressed.has("KeyE")
+          left: in1.left || cityPad.left,
+          right: in1.right || cityPad.right,
+          up: keys.has(cfg.p1Keys.jump) || keys.has("ArrowUp") || cityPad.up,
+          down: in1.block || keys.has("ArrowDown") || cityPad.down,
+          dash: in1.dash || cityPad.dash,
+          light: in1.light || cityPad.light,
+          heavy: in1.heavy || cityPad.heavy,
+          interact: justPressed.has("KeyE") || cityPad.interact
         });
       }
+      cityPad.dash = cityPad.light = cityPad.heavy = cityPad.interact = false;
       justPressed.clear();
       return;
     }
@@ -961,7 +1050,7 @@ export async function initGame() {
   });
   net.on("error", (msg) => { $("onlineStatus").textContent = msg; showCallout(msg, "#ff3b6b"); });
 
-  // --- Keyboard & Touch Wiring ---
+  // --- Keyboard & Arena Touch Wiring ---
   window.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
     if (listeningAction) {
@@ -971,6 +1060,13 @@ export async function initGame() {
     if (!keys.has(e.code)) justPressed.add(e.code);
     keys.add(e.code);
     if (e.code === "Escape" || e.code === "KeyP") togglePause();
+    // City Sandbox Camera Keyboard Shortcuts (V = View, C = Lock, +/- = Zoom)
+    if (mode === "city") {
+      if (e.code === "KeyV") { city.cycleCameraMode(); refreshCamButtons(); }
+      else if (e.code === "KeyC") { city.toggleCameraLock(); refreshCamButtons(); }
+      else if (e.code === "Equal") { city.adjustZoom(-1.5); refreshCamButtons(); }
+      else if (e.code === "Minus") { city.adjustZoom(1.5); refreshCamButtons(); }
+    }
   });
   window.addEventListener("keyup", (e) => keys.delete(e.code));
 
@@ -991,7 +1087,24 @@ export async function initGame() {
     else if (mode === "paused") { mode = "fight"; setOverlay(null); }
   }
 
-  // --- Button Wiring ---
+  // --- Sandbox Camera Toolbar Buttons ---
+  $("btnCamMode").onclick = () => {
+    const m = city.cycleCameraMode();
+    refreshCamButtons();
+    showCallout(`CAMERA: ${m} PERSON`, "#00eaff");
+  };
+  $("btnCamLock").onclick = () => {
+    const locked = city.toggleCameraLock();
+    refreshCamButtons();
+    showCallout(locked ? "CAMERA LOCKED" : "CAMERA UNLOCKED (FREE LOOK)", "#ffd34d");
+  };
+  $("btnCamZoomIn").onclick = () => { city.adjustZoom(-2.0); refreshCamButtons(); };
+  $("btnCamZoomOut").onclick = () => { city.adjustZoom(2.0); refreshCamButtons(); };
+  $("btnCamUp").onclick = () => city.rotateCamera(0, -34);
+  $("btnCamDown").onclick = () => city.rotateCamera(0, 34);
+  $("btnCamReset").onclick = () => { city.resetCamera(); refreshCamButtons(); };
+
+  // --- Main Menu & Modal Wiring ---
   $("pickP1").onclick = () => openAnimeFirstPicker("p1");
   $("pickP2").onclick = () => openAnimeFirstPicker("p2");
   $("pickP1Form").onclick = () => openFormPicker("p1");
@@ -1009,14 +1122,13 @@ export async function initGame() {
   };
   $("pickArena").onclick = () => { arenaIdx = (arenaIdx + 1) % ARENAS.length; engine.buildArena(arenaIdx); SFX.uiClick(); refreshMenuUI(); };
 
-  // City, Timeline & Dojo Buttons
   $("openStory").onclick = () => { renderTimelineModal(); setOverlay("storyModal"); };
   $("btnCityTimeline").onclick = () => { renderTimelineModal(); setOverlay("storyModal"); };
   $("btnFreeRoamCity").onclick = () => enterLivingCity(null);
   $("closeStory").onclick = () => setOverlay(mode === "city" ? null : "menu");
   $("cityPromptBtn").onclick = () => city.interactNearbyNPC();
   $("btnNpcClose").onclick = () => setOverlay(null);
-  $("btnExitCity").onclick = () => { city.active = false; setHudMode(false); mode = "menu"; setOverlay("menu"); };
+  $("btnExitCity").onclick = () => { city.active = false; mode = "menu"; setHudMode(false); setOverlay("menu"); };
 
   $("openDojoMenu").onclick = () => { dojoReturnMode = "menu"; openDojoModal(); };
   $("btnStoryDojo").onclick = () => { dojoReturnMode = mode === "city" ? "city" : "menu"; openDojoModal(); };
@@ -1026,7 +1138,6 @@ export async function initGame() {
   $("dojoSearch").oninput = renderDojoModal;
   $("closeDojo").onclick = () => setOverlay(dojoReturnMode === "city" ? null : "menu");
 
-  // Strict Unlock Checks on VS AI, Local, Survival & Practice
   $("startAI").onclick = () => {
     if (!validateUnlockedSelection("p1") || !validateUnlockedSelection("p2")) return;
     gameType = "ai"; $("modeBadge").textContent = "VS AI"; refreshMenuUI(); startMatchFlow("fight");
@@ -1045,7 +1156,6 @@ export async function initGame() {
     refreshMenuUI(); startMatchFlow("fight");
   };
 
-  // Online Rooms (Strictly Requires Unlocked Fighter & Form!)
   $("openOnline").onclick = () => {
     if (!validateUnlockedSelection("p1")) return;
     setOverlay("onlineModal");
@@ -1094,7 +1204,6 @@ export async function initGame() {
     if (txt) { net.sendChat(txt); $("chatInput").value = ""; }
   };
 
-  // Account & Leaderboard
   function refreshAccountModal() {
     const loggedIn = Boolean(net.token && profile.username !== "GUEST");
     $("authFormWrap").classList.toggle("hidden", loggedIn);
@@ -1142,7 +1251,6 @@ export async function initGame() {
   $("refreshLeaderboard").onclick = loadLeaderboard;
   $("closeLeaderboard").onclick = () => setOverlay("menu");
 
-  // GOAT Settings & Pause / Game Over
   function openSettings() { prevModeSettings = mode; if (mode === "fight") mode = "paused"; setOverlay("settingsModal"); }
   $("openSettings").onclick = openSettings;
   $("pauseSettings").onclick = openSettings;
@@ -1170,10 +1278,10 @@ export async function initGame() {
     else if (gameType === "story" && activeArc) enterLivingCity(activeArc);
     else startMatchFlow("fight");
   };
-  $("mainMenu").onclick = () => { net.leaveRoom(); city.active = false; setHudMode(false); setOnlineHudVisible(false); mode = "menu"; setOverlay("menu"); };
+  $("mainMenu").onclick = () => { net.leaveRoom(); city.active = false; mode = "menu"; setHudMode(false); setOnlineHudVisible(false); setOverlay("menu"); };
   $("pauseButton").onclick = togglePause;
   $("resume").onclick = togglePause;
-  $("quit").onclick = () => { net.leaveRoom(); city.active = false; setHudMode(false); setOnlineHudVisible(false); mode = "menu"; setOverlay("menu"); };
+  $("quit").onclick = () => { net.leaveRoom(); city.active = false; mode = "menu"; setHudMode(false); setOnlineHudVisible(false); setOverlay("menu"); };
   document.addEventListener("visibilitychange", () => { if (document.hidden && mode === "fight") togglePause(); });
 
   applySettings();
