@@ -1,6 +1,6 @@
 {
   "app": "SHADOW WARFARE // ANIME ECLIPSE",
-  "version": "4.0.0-timeline-city",
+  "version": "4.1.0-smooth-city-cam",
   "minRamGB": 4,
   "strictOrder": true,
   "layers": [
@@ -57,7 +57,7 @@
       "file": "./js/city-story.js",
       "required": true,
       "dependsOn": ["config", "roster", "audio"],
-      "description": "Realistic 3D City, fountain plaza, sakura trees, 15+ NPCs, Dojo Trainer & 16-arc Canon Timeline"
+      "description": "Lag-Free Instanced 3D City, 1st/2nd/3rd Sandbox Camera, Dojo Trainer & 16-Arc Canon Timeline"
     },
     {
       "layer": 8,
@@ -65,7 +65,7 @@
       "file": "./js/main.js",
       "required": true,
       "dependsOn": ["config", "roster", "audio", "network", "engine3d", "combat", "cityStory"],
-      "description": "Anime-first character picker, strict AI/Online locks, Dojo training UI, main 60Hz loop"
+      "description": "Minecraft D-Pad city controls, camera HUD, anime-first picker, strict AI/Online locks"
     }
   ]
 }
