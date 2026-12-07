@@ -7,7 +7,7 @@
   --violet: #b44cff;
   --green: #3dff8b;
   --ink: #07040a;
-  --touch-alpha: 0.55;
+  --touch-alpha: 0.58;
   --touch-scale: 1;
 }
 
@@ -98,22 +98,87 @@ html, body {
 .mode-badge { font-size: 9px; font-weight: 900; letter-spacing: 1.5px; color: #ffd5b5; background: #000a; padding: 2px 7px; border-radius: 4px; }
 .fps { font-size: 10px; font-weight: 800; color: var(--green); background: #000a; padding: 1px 6px; border-radius: 4px; }
 
-/* 3D Living City HUD */
+/* 3D Living City HUD + Sandbox Camera Bar */
 .city-hud {
-  position: absolute; top: 10px; left: 12px; right: 110px; z-index: 4;
+  position: absolute; top: 10px; left: 12px; right: 12px; z-index: 4;
   display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; pointer-events: none;
 }
 .city-card {
   background: #12070ed9; border: 1px solid #ff7b2988; border-radius: 10px;
-  padding: 8px 12px; width: min(420px, 72vw); backdrop-filter: blur(5px);
+  padding: 8px 12px; width: min(360px, 60vw); backdrop-filter: blur(4px);
 }
 .city-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: 1.2px; gap: 6px; }
 .compass-pill { background: #3dff8b22; color: var(--green); border: 1px solid #3dff8b88; padding: 2px 8px; border-radius: 12px; font-weight: 900; }
 .xp-pill { background: #ffd34d22; color: var(--gold); border: 1px solid #ffd34d88; padding: 2px 8px; border-radius: 12px; font-weight: 900; }
-.city-hp-bar { height: 11px; transform: none; border-radius: 4px; margin: 6px 0; }
+.city-hp-bar { height: 10px; transform: none; border-radius: 4px; margin: 5px 0; }
 .city-hp-bar .fill { left: 0 !important; right: auto !important; }
 .city-obj { margin: 0; font-size: 11px; color: #ffe7d4; font-weight: 800; }
-.city-actions { display: flex; gap: 6px; pointer-events: auto; flex-wrap: wrap; }
+
+.city-right-stack {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: auto;
+}
+.city-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.cam-bar {
+  display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end;
+  background: #100816cc; border: 1px solid #00eaff55; border-radius: 9px; padding: 4px;
+}
+.cam-btn {
+  padding: 5px 8px !important; font-size: 11px !important; border-radius: 6px !important;
+  background: #ffffff14 !important; color: #e8f8ff !important; border: 1px solid #00eaff44 !important;
+  min-width: 30px;
+}
+.cam-btn.locked { background: #ff225588 !important; border-color: #ff5577 !important; color: #fff !important; }
+
+/* Minecraft-Style Cross D-Pad (All Movement in One Place) */
+.city-touch-layer {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 16px;
+}
+.mc-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 52px);
+  gap: 5px;
+  pointer-events: auto;
+  transform: scale(var(--touch-scale));
+  transform-origin: bottom left;
+}
+.mc-empty { pointer-events: none; }
+.mc-btn {
+  width: 52px; height: 52px; padding: 0; border-radius: 10px;
+  background: rgba(18, 12, 24, 0.72);
+  color: #fff6ee;
+  border: 2px solid rgba(255, 224, 190, 0.55);
+  font-size: 18px; font-weight: 900;
+  display: grid; place-items: center;
+  box-shadow: 0 3px 10px #0008;
+}
+.mc-btn:active, .mc-btn.pressed {
+  background: rgba(255, 136, 40, 0.78);
+  border-color: var(--gold);
+  transform: scale(0.94);
+}
+.mc-center {
+  border-color: var(--cyan);
+  background: rgba(0, 120, 160, 0.55);
+  font-size: 19px;
+}
+
+.city-action-pad {
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+  pointer-events: auto;
+  transform: scale(var(--touch-scale));
+  transform-origin: bottom right;
+}
+.city-act-btn {
+  min-width: 78px; height: 48px; padding: 0 14px; border-radius: 12px;
+  background: rgba(18, 10, 20, 0.72); color: #fff;
+  border: 2px solid rgba(255, 213, 181, 0.55);
+  font-size: 12px; font-weight: 900; letter-spacing: 1px;
+}
+.city-act-btn.talk { border-color: var(--green); background: rgba(18, 88, 52, 0.65); }
+.city-act-btn.attack { border-color: #ff8833; background: rgba(110, 38, 12, 0.68); }
+.city-act-btn.heavy { border-color: #ff2255; background: rgba(120, 16, 42, 0.68); }
 
 .npc-panel { width: min(560px, 96%); }
 .npc-quote { font-size: 14px; line-height: 1.55; color: #fff0e4; background: #0006; padding: 14px; border-radius: 10px; border-left: 3px solid var(--green); }
@@ -144,7 +209,7 @@ html, body {
 #announcement.show { opacity: 1; }
 
 /* Quick Bar, PUBG Voice & Chat */
-#quickBar { position: absolute; right: 12px; top: 68px; z-index: 5; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+#quickBar { position: absolute; right: 12px; top: 94px; z-index: 5; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .mic-btn { font-size: 11px !important; padding: 6px 10px !important; }
 .mic-btn.live { background: #145a32dd !important; border-color: var(--green) !important; color: var(--green) !important; box-shadow: 0 0 12px #3dff8b55; }
 
@@ -158,7 +223,7 @@ html, body {
 .voice-banner.talking .voice-dot { animation: pulseMax 0.3s infinite alternate; }
 
 .chat-drawer {
-  position: absolute; right: 12px; top: 108px; width: min(290px, 84vw); z-index: 5;
+  position: absolute; right: 12px; top: 134px; width: min(290px, 84vw); z-index: 5;
   background: #12070ee8; border: 1px solid #ff7b2988; border-radius: 10px;
   display: flex; flex-direction: column; overflow: hidden; backdrop-filter: blur(6px);
 }
@@ -170,11 +235,11 @@ html, body {
 .chat-form input { flex: 1; background: #080408; color: #fff; border: 0; padding: 8px; font-size: 12px; user-select: text; }
 .chat-form button { border-radius: 0; padding: 8px 12px; font-size: 11px; }
 
-/* Touch Controls */
+/* Fighting Touch Controls */
 .touch-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: var(--touch-alpha); }
 .corner { position: absolute; display: flex; gap: 6px; pointer-events: auto; transform: scale(var(--touch-scale)); }
 .corner.tl { top: 96px; left: 10px; transform-origin: top left; }
-.corner.tr { top: 114px; right: 10px; transform-origin: top right; }
+.corner.tr { top: 134px; right: 10px; transform-origin: top right; }
 .corner.bl { bottom: 12px; left: 10px; transform-origin: bottom left; }
 .corner.br { bottom: 12px; right: 10px; transform-origin: bottom right; }
 .corner button {
@@ -236,7 +301,7 @@ button.gold-btn { background: linear-gradient(90deg, #ffd34d, #ff9900); color: #
 button.outline, .small-button { background: #ffffff10; color: #fff2ea; border: 1px solid #ffd5b555; }
 .small-button { padding: 6px 10px; font-size: 13px; }
 
-/* Anime-First Picker, Character Grid & Locked Cards */
+/* Anime-First Picker & Grids */
 .browser-panel { width: min(920px, 98%); }
 .universe-tabs { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; margin: 10px 0; }
 .uni-tab { padding: 5px 9px; font-size: 10px; background: #ffffff10; color: #ffd5b5; border: 1px solid #ffffff28; }
@@ -248,8 +313,7 @@ button.outline, .small-button { background: #ffffff10; color: #fff2ea; border: 1
 }
 .anime-tile {
   display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 5px;
-  padding: 13px; border-radius: 10px;
-  background: linear-gradient(145deg, #24101d, #120812);
+  padding: 13px; border-radius: 10px; background: linear-gradient(145deg, #24101d, #120812);
   color: #fff; border: 1px solid #ff7b2966;
 }
 .anime-tile:hover { border-color: var(--gold); background: linear-gradient(145deg, #321626, #190b18); }
@@ -315,5 +379,9 @@ input[type="text"], input[type="password"], input[type="url"] {
   .selector-grid, .settings-grid, .story-list, .room-actions { grid-template-columns: 1fr; }
   .remap-grid { grid-template-columns: repeat(2, 1fr); }
   .bar { height: 13px; }
-  .city-hud { right: 12px; flex-direction: column; }
+  .city-hud { flex-direction: column; }
+  .city-card { width: 100%; }
+  .city-right-stack { width: 100%; align-items: flex-end; }
+  .mc-dpad { grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); }
+  .mc-btn { width: 46px; height: 46px; font-size: 16px; }
 }
