@@ -1,10 +1,10 @@
-// LAYER 1: Global Config, GOAT Settings & Profile Persistence
+// LAYER 1: Global Config, GOAT Settings, Starter Roster & Strict Progression Unlocks
 
 export const RENDER_SERVER_URL = "https://neon-katana.onrender.com";
 
 export const STORAGE_KEYS = {
-  SETTINGS: "shadow_eclipse_settings_v2",
-  PROFILE: "shadow_eclipse_profile_v2",
+  SETTINGS: "shadow_eclipse_settings_v4",
+  PROFILE: "shadow_eclipse_profile_v4",
   TOKEN: "shadow_eclipse_token_v2"
 };
 
@@ -22,30 +22,33 @@ export const QUALITY_PRESETS = {
 };
 
 export const DEFAULT_P1_KEYS = {
-  left: "KeyA",
-  right: "KeyD",
-  jump: "KeyW",
-  block: "KeyS",
-  light: "KeyF",
-  heavy: "KeyG",
-  plasma: "KeyH",
-  super: "KeyR",
-  dash: "ShiftLeft",
-  transform: "KeyT"
+  left: "KeyA", right: "KeyD", jump: "KeyW", block: "KeyS",
+  light: "KeyF", heavy: "KeyG", plasma: "KeyH", super: "KeyR",
+  dash: "ShiftLeft", transform: "KeyT"
 };
 
 export const DEFAULT_P2_KEYS = {
-  left: "ArrowLeft",
-  right: "ArrowRight",
-  jump: "ArrowUp",
-  block: "ArrowDown",
-  light: "KeyJ",
-  heavy: "KeyK",
-  plasma: "KeyL",
-  super: "KeyU",
-  dash: "ShiftRight",
-  transform: "KeyO"
+  left: "ArrowLeft", right: "ArrowRight", jump: "ArrowUp", block: "ArrowDown",
+  light: "KeyJ", heavy: "KeyK", plasma: "KeyL", super: "KeyU",
+  dash: "ShiftRight", transform: "KeyO"
 };
+
+// 1 Starter Base Hero per Anime Universe (All other characters & forms MUST be earned in Timeline / Dojo!)
+export const STARTER_CHARACTERS = [
+  "son goku",
+  "monkey d. luffy",
+  "naruto uzumaki",
+  "yuji itadori",
+  "ichigo kurosaki",
+  "tanjiro kamado",
+  "izuku midoriya",
+  "saitama",
+  "gon freecss",
+  "eren yeager",
+  "asta",
+  "sung jinwoo",
+  "denji"
+];
 
 export const DEFAULT_SETTINGS = {
   serverUrl: RENDER_SERVER_URL,
@@ -70,10 +73,14 @@ export const DEFAULT_PROFILE = {
   bestStreak: 0,
   storyChapter: 1,
   completedChapters: [],
+  completedArcs: [],
+  unlockedChars: [...STARTER_CHARACTERS],
+  unlockedForms: [],
   unlockedWeapons: [],
   masteredForms: [],
+  trainingXp: 0,
   equippedWeapon: null,
-  favoriteFighter: "luffy",
+  favoriteFighter: "monkey d. luffy",
   bestWave: 0
 };
 
@@ -109,7 +116,13 @@ export function loadProfile() {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.PROFILE);
     if (!raw) return structuredClone(DEFAULT_PROFILE);
-    return { ...structuredClone(DEFAULT_PROFILE), ...JSON.parse(raw) };
+    const p = { ...structuredClone(DEFAULT_PROFILE), ...JSON.parse(raw) };
+    // Always guarantee starter base heroes remain unlocked
+    p.unlockedChars = [...new Set([...STARTER_CHARACTERS, ...(p.unlockedChars || []).map((s) => String(s).toLowerCase())])];
+    p.unlockedForms = [...new Set((p.unlockedForms || []).map((s) => String(s).toLowerCase()))];
+    p.completedArcs = [...new Set((p.completedArcs || []).map(String))];
+    p.trainingXp = Number(p.trainingXp || 0);
+    return p;
   } catch (_) {
     return structuredClone(DEFAULT_PROFILE);
   }
@@ -121,6 +134,52 @@ export function saveProfileLocal() {
 
 export function mergeServerProfile(remote) {
   if (!remote) return;
+  const keepLocal = {
+    unlockedChars: profile.unlockedChars,
+    unlockedForms: profile.unlockedForms,
+    completedArcs: profile.completedArcs,
+    trainingXp: profile.trainingXp
+  };
   Object.assign(profile, remote);
+  profile.unlockedChars = [...new Set([...STARTER_CHARACTERS, ...keepLocal.unlockedChars, ...(remote.unlockedChars || [])])];
+  profile.unlockedForms = [...new Set([...keepLocal.unlockedForms, ...(remote.masteredForms || []), ...(remote.unlockedForms || [])])];
+  profile.completedArcs = [...new Set([...keepLocal.completedArcs, ...(remote.completedChapters || [])])];
+  profile.trainingXp = Math.max(keepLocal.trainingXp, Number(remote.trainingXp || 0));
+  saveProfileLocal();
+}
+
+// --- Strict Unlock Helpers (Enforced in VS AI, Local, Story & Online Multiplayer) ---
+export function isCharUnlocked(charObj) {
+  if (!charObj) return false;
+  const key = (charObj.displayName || charObj.name || "").toLowerCase();
+  return profile.unlockedChars.includes(key);
+}
+
+export function isFormUnlocked(charObj, formIndex) {
+  if (!charObj || !isCharUnlocked(charObj)) return false;
+  if (formIndex === 0) return true; // Base form is always playable once the character is unlocked
+  const form = charObj.forms?.[formIndex];
+  if (!form) return false;
+  return profile.unlockedForms.includes(form.name.toLowerCase());
+}
+
+export function grantUnlocks({ chars = [], forms = [], weapon = null, xp = 0, arcId = null }) {
+  for (const c of chars) {
+    const key = String(c).toLowerCase();
+    if (!profile.unlockedChars.includes(key)) profile.unlockedChars.push(key);
+  }
+  for (const f of forms) {
+    const key = String(f).toLowerCase();
+    if (!profile.unlockedForms.includes(key)) profile.unlockedForms.push(key);
+    if (!profile.masteredForms.includes(key)) profile.masteredForms.push(key);
+  }
+  if (weapon && !profile.unlockedWeapons.includes(weapon)) {
+    profile.unlockedWeapons.push(weapon);
+  }
+  if (arcId && !profile.completedArcs.includes(String(arcId))) {
+    profile.completedArcs.push(String(arcId));
+    if (!profile.completedChapters.includes(String(arcId))) profile.completedChapters.push(String(arcId));
+  }
+  if (xp > 0) profile.trainingXp = Number(profile.trainingXp || 0) + xp;
   saveProfileLocal();
 }
