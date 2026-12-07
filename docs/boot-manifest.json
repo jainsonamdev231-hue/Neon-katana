@@ -1,6 +1,6 @@
 {
   "app": "SHADOW WARFARE // ANIME ECLIPSE",
-  "version": "3.1.0-characters-moves",
+  "version": "4.0.0-timeline-city",
   "minRamGB": 4,
   "strictOrder": true,
   "layers": [
@@ -9,7 +9,7 @@
       "id": "config",
       "file": "./js/config.js",
       "required": true,
-      "description": "Server URLs, GOAT settings, quality presets, and control bindings"
+      "description": "Server URLs, GOAT settings, starter roster, timeline progression & strict unlock ledger"
     },
     {
       "layer": 2,
@@ -17,7 +17,7 @@
       "file": "./data/roster.js",
       "required": true,
       "dependsOn": ["config"],
-      "description": "Grouped anime characters, all 751 forms, authentic signature moves, 14 story chapters"
+      "description": "Grouped anime characters, all 751 forms, authentic signature moves, legendary weapons"
     },
     {
       "layer": 3,
@@ -49,7 +49,7 @@
       "file": "./js/combat.js",
       "required": true,
       "dependsOn": ["roster", "audio", "engine3d"],
-      "description": "60Hz physics, parries, uncontrolled berserk takeover, Reality Bend, secret arts"
+      "description": "60Hz physics, parries, uncontrolled berserk takeover, Reality Bend, locked form checks"
     },
     {
       "layer": 7,
@@ -57,7 +57,7 @@
       "file": "./js/city-story.js",
       "required": true,
       "dependsOn": ["config", "roster", "audio"],
-      "description": "3D Open-World Town, informant NPCs, quest beacons, and guarded minion loot ambush"
+      "description": "Realistic 3D City, fountain plaza, sakura trees, 15+ NPCs, Dojo Trainer & 16-arc Canon Timeline"
     },
     {
       "layer": 8,
@@ -65,7 +65,7 @@
       "file": "./js/main.js",
       "required": true,
       "dependsOn": ["config", "roster", "audio", "network", "engine3d", "combat", "cityStory"],
-      "description": "Grouped character search, 1-tap form picker, Open-City Story, GOAT settings, main loop"
+      "description": "Anime-first character picker, strict AI/Online locks, Dojo training UI, main 60Hz loop"
     }
   ]
 }
