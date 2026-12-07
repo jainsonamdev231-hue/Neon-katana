@@ -1,5 +1,6 @@
-// LAYER 6: 60Hz Fixed-Timestep Combat, Reality-Bend Engine, Manga Passives & Secret Arts
+// LAYER 6: 60Hz Fixed-Timestep Combat, Reality-Bend Engine, Strict Form Locks & Secret Arts
 import { CLASSES, FIGHTERS, LEGENDARY_WEAPONS, SECRET_ARTS, findFighterId } from "../data/roster.js";
+import { isFormUnlocked } from "./config.js";
 import { SFX } from "./audio.js";
 
 const ARENA_HALF = 9.0;
@@ -86,7 +87,23 @@ export class CombatFighter {
 
   cycleForm(sim) {
     if (this.spec.forms.length <= 1 || this.state === "ko" || this.state === "stun") return false;
-    const next = (this.formIndex + 1) % this.spec.forms.length;
+
+    // Enforce strict unlock checks for Player 1 so locked forms cannot be accessed mid-battle
+    const enforceLock = this.slot === 1;
+    let next = this.formIndex;
+    for (let step = 1; step <= this.spec.forms.length; step++) {
+      const cand = (this.formIndex + step) % this.spec.forms.length;
+      if (!enforceLock || isFormUnlocked(this.spec, cand)) {
+        next = cand;
+        break;
+      }
+    }
+
+    if (next === this.formIndex) {
+      if (enforceLock) sim.emit("callout", { text: "UNLOCK MORE FORMS IN CITY TIMELINE / DOJO!", color: "#ff5577" });
+      return false;
+    }
+
     if (next > this.formIndex && this.energy < 15) {
       sim.emit("callout", { text: "NEED 15% ENERGY TO TRANSFORM!", color: "#ff5577" });
       return false;
@@ -143,7 +160,6 @@ export class CombatFighter {
       }
     }
 
-    // UNCONTROLLED BERSERK TAKEOVER
     let input = rawInput;
     this.berserkActive = false;
     if (this.form.berserkRate > 0 && this.state !== "ko" && this.state !== "stun") {
@@ -479,7 +495,7 @@ export class CombatSimulation {
   constructor(engine) {
     this.engine = engine;
     this.p1 = new CombatFighter(1, -4.2, findFighterId("Monkey D. Luffy"), 0, null);
-    this.p2 = new CombatFighter(2, 4.2, findFighterId("Satoru Gojo"), 0, null);
+    this.p2 = new CombatFighter(2, 4.2, findFighterId("Son Goku"), 0, null);
     this.projectiles = [];
     this.hitStop = 0;
     this.slowMo = 0;
@@ -532,7 +548,7 @@ export class CombatSimulation {
 
     const c = 0.085 * difficultyMul;
     if (ai.energy >= 100 && dist < 5.6 && Math.random() < c * 0.7) inp.super = true;
-    else if (ai.energy >= 40 && ai.formIndex < ai.spec.forms.length - 1 && Math.random() < 0.009 * difficultyMul) inp.transform = true;
+    else if (ai.energy >= 40 && ai.formIndex < ai.spec.forms.length - 1 && Math.random() < 0.008 * difficultyMul) inp.transform = true;
     else if (dist < 2.6 && Math.random() < c * 1.15) inp.light = true;
     else if (dist < 3.2 && Math.random() < c * 0.45) inp.heavy = true;
     else if (dist > 4.6 && ai.energy >= 25 && Math.random() < c * 0.26) inp.plasma = true;
