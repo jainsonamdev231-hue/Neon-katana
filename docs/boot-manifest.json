@@ -1,6 +1,6 @@
 {
   "app": "SHADOW WARFARE // ANIME ECLIPSE",
-  "version": "4.1.0-smooth-city-cam",
+  "version": "4.1.1-voice-fix",
   "minRamGB": 4,
   "strictOrder": true,
   "layers": [
@@ -33,7 +33,7 @@
       "file": "./js/online-voice.js",
       "required": true,
       "dependsOn": ["config", "roster"],
-      "description": "Render Auth, cloud saves, leaderboard, 4-letter rooms, chat, and PUBG voice mic"
+      "description": "Render Auth, cloud saves, leaderboard, 4-letter rooms, chat, and Fixed WebRTC + Relay Voice Mic"
     },
     {
       "layer": 5,
