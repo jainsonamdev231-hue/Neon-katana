@@ -86,7 +86,7 @@
     </section>
   </header>
 
-  <!-- 3D Living City HUD -->
+  <!-- 3D Living City HUD + Sandbox Camera Controls -->
   <header id="cityHud" class="city-hud hidden">
     <div class="city-card">
       <div class="city-top">
@@ -97,14 +97,50 @@
         </div>
       </div>
       <div class="bar city-hp-bar"><div id="cityHpFill" class="fill hp1"></div></div>
-      <p id="cityObjective" class="city-obj">Roam City · Talk to glowing Quest NPCs or the Blue Dojo Master</p>
+      <p id="cityObjective" class="city-obj">Roam City · Swipe screen to look · Talk to NPCs or Train</p>
     </div>
-    <div class="city-actions">
-      <button id="cityPromptBtn" class="gold-btn hidden" type="button">💬 INTERACT</button>
-      <button id="btnCityTimeline" class="cyan-btn small-pad" type="button">🗺 TIMELINE</button>
-      <button id="btnExitCity" class="outline small-pad" type="button">EXIT</button>
+
+    <div class="city-right-stack">
+      <div class="city-actions">
+        <button id="cityPromptBtn" class="gold-btn hidden" type="button">💬 INTERACT</button>
+        <button id="btnCityTimeline" class="cyan-btn small-pad" type="button">🗺 TIMELINE</button>
+        <button id="btnExitCity" class="outline small-pad" type="button">EXIT</button>
+      </div>
+      <!-- 3D Sandbox Camera Toolbar (1st/2nd/3rd, Lock, Zoom +/-, Up/Down Tilt, Reset) -->
+      <div id="cityCamBar" class="cam-bar">
+        <button id="btnCamMode" class="cam-btn" type="button" title="Switch 3rd / 1st / 2nd Person">👁 3RD</button>
+        <button id="btnCamLock" class="cam-btn" type="button" title="Lock / Unlock Camera Angle">🔓 FREE</button>
+        <button id="btnCamZoomIn" class="cam-btn" type="button" title="Zoom In">＋</button>
+        <button id="btnCamZoomOut" class="cam-btn" type="button" title="Zoom Out">－</button>
+        <button id="btnCamUp" class="cam-btn" type="button" title="Tilt Camera Up">▲</button>
+        <button id="btnCamDown" class="cam-btn" type="button" title="Tilt Camera Down">▼</button>
+        <button id="btnCamReset" class="cam-btn" type="button" title="Reset Camera">↺</button>
+      </div>
     </div>
   </header>
+
+  <!-- Minecraft-Style All-in-One City Controls (Cross D-Pad Left + Combat/Talk Right) -->
+  <section id="cityControls" class="touch-layer city-touch-layer hidden" aria-label="City exploration controls">
+    <div class="mc-dpad">
+      <span class="mc-empty"></span>
+      <button data-city-dir="up" class="mc-btn" type="button">▲</button>
+      <span class="mc-empty"></span>
+
+      <button data-city-dir="left" class="mc-btn" type="button">◀</button>
+      <button data-city-act="dash" class="mc-btn mc-center" type="button" title="Dash / Sprint">⚡</button>
+      <button data-city-dir="right" class="mc-btn" type="button">▶</button>
+
+      <span class="mc-empty"></span>
+      <button data-city-dir="down" class="mc-btn" type="button">▼</button>
+      <span class="mc-empty"></span>
+    </div>
+
+    <div class="city-action-pad">
+      <button data-city-act="interact" class="city-act-btn talk" type="button">💬 ACT</button>
+      <button data-city-act="light" class="city-act-btn attack" type="button">STRIKE</button>
+      <button data-city-act="heavy" class="city-act-btn heavy" type="button">HEAVY</button>
+    </div>
+  </section>
 
   <!-- NPC Quest / Citizen Dialogue Box -->
   <section id="npcDialogue" class="overlay">
@@ -174,7 +210,7 @@
     </form>
   </aside>
 
-  <!-- Corner Touch Controls -->
+  <!-- Corner Touch Controls (Fighting Arena) -->
   <section id="cornerControls" class="touch-layer hidden" aria-label="Corner touch controls">
     <div class="corner tl">
       <button data-control="jump">▲ / JUMP</button>
@@ -196,7 +232,7 @@
     </div>
   </section>
 
-  <!-- Classic Arcade Touch Pad -->
+  <!-- Classic Arcade Touch Pad (Fighting Arena) -->
   <section id="arcadeControls" class="touch-layer hidden" aria-label="Arcade touch controls">
     <div class="arcade-group">
       <button data-control="left">◀</button>
@@ -228,7 +264,6 @@
       <p class="eyebrow">ANIME TIMELINE PROGRESSION · 3D LIVING CITY · 751 FORMS · VOICE PVP</p>
       <h1>SHADOW <span>ECLIPSE</span> 3D</h1>
 
-      <!-- Anime-First Fighter, Form, Weapon & Arena Selector -->
       <div class="selector-grid">
         <div class="pick-card">
           <span class="p1name">P1 FIGHTER (CHOOSE BY ANIME)</span>
