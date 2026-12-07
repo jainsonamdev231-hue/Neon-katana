@@ -1,13 +1,23 @@
-// LAYER 8: Main Controller — Grouped Character Search, 1-Tap Form Picker, 3D Open-City Story & Online Voice
-import { ARENAS, DEFAULT_P2_KEYS, cfg, profile, saveSettings, resetSettingsToDefault, saveProfileLocal } from "./config.js";
-import { ALL_CHARACTER_LIST, CLASSES, FIGHTERS, LEGENDARY_WEAPONS, STORY_CHAPTERS, UNIVERSES, WEAKNESS_TAGS, findFighterId, findFighterAndForm } from "../data/roster.js";
+// LAYER 8: Main Controller — Anime-First Picker, Strict Unlock Rules, Living 3D City & Dojo Training
+import {
+  ARENAS, DEFAULT_P2_KEYS, cfg, profile,
+  saveSettings, resetSettingsToDefault, saveProfileLocal,
+  isCharUnlocked, isFormUnlocked, grantUnlocks
+} from "./config.js";
+import {
+  ALL_CHARACTER_LIST, CLASSES, FIGHTERS, LEGENDARY_WEAPONS,
+  UNIVERSES, WEAKNESS_TAGS, findFighterId, findFighterAndForm
+} from "../data/roster.js";
 import { SFX, stepBGM, unlockAudio } from "./audio.js";
 import { net } from "./online-voice.js";
 import { Engine3D } from "./engine3d.js";
 import { CombatSimulation, emptyInput } from "./combat.js";
-import { CityStoryWorld } from "./city-story.js";
+import { CityStoryWorld, TIMELINE_ARCS } from "./city-story.js";
 
 const $ = (id) => document.getElementById(id);
+const ANIME_LIST = UNIVERSES.filter((u) => u !== "ALL");
+const COST_UNLOCK_CHAR = 100;
+const COST_UNLOCK_FORM = 120;
 
 export async function initGame() {
   const engine = new Engine3D($("viewport"));
@@ -20,34 +30,40 @@ export async function initGame() {
     city.camera.updateProjectionMatrix();
   });
 
-  // Selection & Match State
-  let p1Id = findFighterId("Son Goku");
+  // Starter Selections (Always Unlocked Base Heroes)
+  let p1Id = findFighterId("Monkey D. Luffy");
   let p1FormIdx = 0;
-  let p2Id = findFighterId("Monkey D. Luffy");
+  let p2Id = findFighterId("Son Goku");
   let p2FormIdx = 0;
   let arenaIdx = 0;
   let equippedWeaponIdx = -1;
 
   let mode = "menu"; // menu | city | fight | roundEnd | over | paused | onlineHost | onlineGuest
-  let gameType = "ai"; // ai | story | survival | local | training | online
-  let activeStoryChapter = null;
+  let gameType = "ai"; // ai | story | dojoSpar | survival | local | training | online
+  let activeArc = null;
   let prevModeSettings = "menu";
+  let dojoReturnMode = "menu";
+  let dojoTab = "forms"; // "forms" | "chars"
+  let timelineFilter = "ALL";
 
   let round = 1, wins1 = 0, wins2 = 0, timer = 99, timerTicks = 0, survivalWave = 1;
   let frame = 0, lastTime = 0, acc = 0, fpsFrames = 0, fpsLast = performance.now();
   let listeningAction = null;
 
-  // Browser State: "character" (unique characters only) OR "form" (all forms of selected character)
-  let browserMode = "character";
+  // Anime-First Browser State: "anime" -> "character" OR "form"
+  let browserStep = "anime";
   let browserTarget = "p1";
-  let browserUniverse = "ALL";
-  let browserLimit = 48;
+  let selectedAnime = null;
+  let browserLimit = 60;
 
   const keys = new Set(), justPressed = new Set();
   const prevPadBtns = [{}, {}];
   let remoteInput = emptyInput();
 
-  const overlays = ["menu", "fighterModal", "storyModal", "npcDialogue", "onlineModal", "accountModal", "leaderboardModal", "settingsModal", "gameOver", "pauseMenu"];
+  const overlays = [
+    "menu", "fighterModal", "storyModal", "dojoModal", "npcDialogue",
+    "onlineModal", "accountModal", "leaderboardModal", "settingsModal", "gameOver", "pauseMenu"
+  ];
   function setOverlay(id) {
     overlays.forEach((k) => $(k).classList.toggle("active", k === id));
   }
@@ -63,7 +79,7 @@ export async function initGame() {
     el.style.color = color;
     el.classList.add("show");
     clearTimeout(showCallout.t);
-    showCallout.t = setTimeout(() => el.classList.remove("show"), 1100);
+    showCallout.t = setTimeout(() => el.classList.remove("show"), 1250);
   }
 
   function announce(text, ms = 900) {
@@ -91,7 +107,22 @@ export async function initGame() {
   sim.on("hit", popHitmarker);
   sim.on("parry", triggerParryFlash);
 
-  // --- Open-City Storyline Events ---
+  // Guard: Ensures P1 (and P2 in PvP/AI) never enters combat with a locked character or form
+  function validateUnlockedSelection(slot = "p1") {
+    const char = FIGHTERS[slot === "p1" ? p1Id : p2Id];
+    const formIdx = slot === "p1" ? p1FormIdx : p2FormIdx;
+    if (!isCharUnlocked(char)) {
+      showCallout(`LOCKED: UNLOCK ${char.displayName.toUpperCase()} IN TIMELINE OR DOJO FIRST!`, "#ff3b6b");
+      return false;
+    }
+    if (!isFormUnlocked(char, formIdx)) {
+      showCallout(`LOCKED FORM: EARN ${char.forms[formIdx].name.toUpperCase()} IN TIMELINE / DOJO!`, "#ff3b6b");
+      return false;
+    }
+    return true;
+  }
+
+  // --- Living 3D City Events ---
   city.on("toast", ({ text, color }) => showCallout(text, color));
 
   city.on("hudUpdate", (snap) => {
@@ -99,8 +130,9 @@ export async function initGame() {
     $("cityHpFill").style.width = `${(snap.hp / Math.max(1, snap.maxHp)) * 100}%`;
     $("cityCompass").textContent = `${snap.compass} · ${snap.distance}m`;
     $("cityObjective").textContent = snap.objective;
+    $("cityXpPill").textContent = `${snap.xp} XP`;
     $("cityPromptBtn").classList.toggle("hidden", !snap.prompt);
-    if (snap.prompt) $("cityPromptBtn").textContent = `💬 ${snap.prompt}`;
+    if (snap.prompt) $("cityPromptBtn").textContent = snap.prompt;
   });
 
   city.on("dialogue", ({ speaker, text, objective }) => {
@@ -110,127 +142,125 @@ export async function initGame() {
     setOverlay("npcDialogue");
   });
 
-  city.on("startBossDuel", (ch) => {
+  city.on("openDojoTrainer", () => {
+    dojoReturnMode = "city";
+    openDojoModal();
+  });
+
+  city.on("startBossDuel", (arc) => {
+    activeArc = arc;
+    gameType = "story";
     setHudMode(false);
-    arenaIdx = ch.arena;
+    arenaIdx = arc.arena;
     engine.buildArena(arenaIdx);
     const unlockedWeps = getUnlockedWeaponList();
     const wepId = equippedWeaponIdx >= 0 ? unlockedWeps[equippedWeaponIdx] : null;
     sim.p1.setLoadout(p1Id, p1FormIdx, wepId);
 
-    const { id: bossId, formIndex: bossFormIdx } = findFighterAndForm(ch.enemyName);
+    const { id: bossId, formIndex: bossFormIdx } = findFighterAndForm(arc.enemyName);
     const bossSpec = FIGHTERS[bossId];
     sim.p2.setLoadout(bossId, bossFormIdx, null);
-    $("modeBadge").textContent = `BOSS CH ${ch.chapter}`;
-    announce(`BOSS: ${bossSpec.forms[bossFormIdx].name.toUpperCase()}`, 1000);
-    setTimeout(() => startMatchFlow("fight"), 900);
+    $("modeBadge").textContent = `BOSS · ${arc.anime.toUpperCase()}`;
+    announce(`BOSS: ${bossSpec.forms[bossFormIdx].name.toUpperCase()}`, 1050);
+    setTimeout(() => startMatchFlow("fight"), 950);
   });
 
-  city.on("lootCollected", ({ chapter, weapon }) => {
+  city.on("lootCollected", ({ arc, weapon }) => {
     setHudMode(false);
     mode = "over";
-    if (!profile.completedChapters.includes(String(chapter.chapter))) {
-      profile.completedChapters.push(String(chapter.chapter));
-    }
-    if (chapter.chapter >= profile.storyChapter && chapter.chapter < STORY_CHAPTERS.length) {
-      profile.storyChapter = chapter.chapter + 1;
-    }
-    if (weapon && !profile.unlockedWeapons.includes(weapon.id)) {
-      profile.unlockedWeapons.push(weapon.id);
-    }
-    saveProfileLocal();
+    grantUnlocks({
+      chars: arc.unlockChars || [],
+      forms: arc.unlockForms || [],
+      weapon: weapon?.id || null,
+      xp: arc.rewardXp || 120,
+      arcId: arc.id
+    });
     net.syncCloudSave().catch(() => {});
-    showGameOver(
-      `CHAPTER ${chapter.chapter} COMPLETED!`,
-      weapon ? `OBTAINED: ${weapon.name}` : "LEGENDARY RELIC CLAIMED",
-      `${weapon ? weapon.perk : ""} · Chapter ${Math.min(STORY_CHAPTERS.length, chapter.chapter + 1)} unlocked!`
-    );
+
+    const rewardSummary = [
+      arc.unlockForms?.length ? `Forms: ${arc.unlockForms.slice(0, 3).join(", ")}${arc.unlockForms.length > 3 ? "..." : ""}` : "",
+      arc.unlockChars?.length ? `+${arc.unlockChars.length} Characters` : "",
+      weapon ? `Weapon: ${weapon.name}` : "",
+      `+${arc.rewardXp || 120} Training XP`
+    ].filter(Boolean).join(" · ");
+
+    showGameOver(`${arc.anime.toUpperCase()} ARC CLEARED!`, arc.title.toUpperCase(), rewardSummary);
   });
 
-  city.on("playerKilledInCity", (ch) => {
+  city.on("playerKilledInCity", (arc) => {
     setHudMode(false);
     mode = "over";
     showGameOver(
-      "AMBUSHED IN TOWN",
+      "AMBUSHED IN CITY",
       "KILLED BY BOSS GUARDS",
-      `Defeat all ${ch.minionName}s BEFORE touching the dropped Legendary Weapon!`
+      `Defeat every ${arc.minionName} BEFORE grabbing the dropped reward!`
     );
   });
 
-  // --- Character Search Browser (Unique Characters Only — No Separate Form Clutter) ---
-  function openFighterBrowser(target) {
-    browserMode = "character";
+  // --- ANIME-FIRST 2-TAP CHARACTER & FORM PICKER ---
+  function openAnimeFirstPicker(target) {
     browserTarget = target;
-    browserUniverse = "ALL";
-    browserLimit = 48;
-    $("fighterModalTitle").textContent = target === "p1"
-      ? `SEARCH P1 CHARACTER (${ALL_CHARACTER_LIST.length} CHARACTERS)`
-      : `SEARCH P2 / AI CHARACTER (${ALL_CHARACTER_LIST.length} CHARACTERS)`;
-    $("fighterSearch").placeholder = "Search character, anime, move (Kamehameha, Hollow Purple) or form (UI, Gear 5)...";
+    browserStep = "anime";
+    selectedAnime = null;
+    browserLimit = 60;
     $("fighterSearch").value = "";
-    $("universeTabs").classList.remove("hidden");
-    renderUniverseTabs();
-    renderBrowserGrid();
+    renderBrowser();
     setOverlay("fighterModal");
   }
 
-  // --- 1-Tap Form Selector (Opens All Forms of the Currently Chosen Character) ---
-  function openFormSelector(target) {
+  function openFormPicker(target) {
     const char = FIGHTERS[target === "p1" ? p1Id : p2Id];
     if (!char || char.forms.length <= 1) {
-      showCallout(`${char ? char.displayName : "Fighter"} has 1 form`, "#ffd34d");
+      showCallout(`${char ? char.displayName : "Fighter"} has only 1 form`, "#ffd34d");
       return;
     }
-    browserMode = "form";
     browserTarget = target;
-    $("fighterModalTitle").textContent = `${char.displayName.toUpperCase()} — CHOOSE FORM (${char.forms.length})`;
-    $("fighterSearch").placeholder = `Filter ${char.displayName}'s forms (e.g., Ultra Instinct, Blue, Gear 5)...`;
+    browserStep = "form";
     $("fighterSearch").value = "";
-    $("universeTabs").classList.add("hidden");
-    renderBrowserGrid();
+    renderBrowser();
     setOverlay("fighterModal");
   }
 
-  function renderUniverseTabs() {
-    const wrap = $("universeTabs");
-    wrap.innerHTML = "";
-    for (const uni of UNIVERSES) {
-      const b = document.createElement("button");
-      b.className = "uni-tab" + (browserUniverse === uni ? " active" : "");
-      b.textContent = uni;
-      b.onclick = () => { browserUniverse = uni; browserLimit = 48; renderUniverseTabs(); renderBrowserGrid(); };
-      wrap.appendChild(b);
-    }
-  }
-
-  function renderBrowserGrid() {
+  function renderBrowser() {
     const q = $("fighterSearch").value.trim().toLowerCase();
     const grid = $("fighterGrid");
     grid.innerHTML = "";
+    $("btnLoadMoreFighters").classList.add("hidden");
 
-    if (browserMode === "form") {
+    // STEP 3: FORM PICKER FOR SELECTED CHARACTER
+    if (browserStep === "form") {
       const char = FIGHTERS[browserTarget === "p1" ? p1Id : p2Id];
       const activeIdx = browserTarget === "p1" ? p1FormIdx : p2FormIdx;
-      const formsWithIdx = char.forms
-        .map((f, idx) => ({ f, idx }))
-        .filter(({ f }) => !q || f.name.toLowerCase().includes(q) || f.special.name.toLowerCase().includes(q) || f.ultimate.name.toLowerCase().includes(q));
+      $("fighterModalEyebrow").textContent = "SELECT TRANSFORMATION (UNLOCK MORE IN TIMELINE OR DOJO)";
+      $("fighterModalTitle").textContent = `${char.displayName.toUpperCase()} — FORMS (${char.forms.length})`;
+      $("btnBackToAnimes").classList.add("hidden");
 
-      $("fighterCount").textContent = `${formsWithIdx.length} of ${char.forms.length} forms for ${char.displayName} (Tap any form to equip)`;
-      $("btnLoadMoreFighters").classList.add("hidden");
+      const list = char.forms
+        .map((f, idx) => ({ f, idx, unlocked: isFormUnlocked(char, idx) }))
+        .filter(({ f }) => !q || f.name.toLowerCase().includes(q) || f.special.name.toLowerCase().includes(q))
+        .sort((a, b) => Number(b.unlocked) - Number(a.unlocked) || a.idx - b.idx);
 
-      for (const { f, idx } of formsWithIdx) {
-        const badgeClass = f.control === "uncontrolled" ? "wild" : f.tier >= 3 ? "god" : "";
-        const tag = f.realityBend ? "★ REALITY BEND" : f.control === "uncontrolled" ? "⚠ UNCONTROLLED" : idx === activeIdx ? "EQUIPPED ✓" : `FORM ${idx + 1}`;
+      const unlockedCount = list.filter((x) => x.unlocked).length;
+      $("fighterCount").textContent = `${unlockedCount} of ${char.forms.length} forms unlocked for ${char.displayName}`;
+
+      for (const { f, idx, unlocked } of list) {
         const tile = document.createElement("button");
-        tile.className = "fighter-tile";
+        tile.className = "fighter-tile" + (unlocked ? "" : " locked");
         if (idx === activeIdx) tile.style.borderColor = "#ffd34d";
+        const badgeCls = !unlocked ? "lock" : f.control === "uncontrolled" ? "wild" : f.tier >= 3 ? "god" : "ok";
+        const badgeTxt = !unlocked ? "🔒 LOCKED" : f.realityBend ? "★ REALITY BEND" : f.control === "uncontrolled" ? "⚠ UNCONTROLLED" : idx === activeIdx ? "EQUIPPED ✓" : "UNLOCKED";
         tile.innerHTML = `
-          <span class="tier-pill ${badgeClass}">${tag}</span>
+          <span class="tier-pill ${badgeCls}">${badgeTxt}</span>
           <strong>${f.name}</strong>
           <span>⚡ ${f.special.name} · ★ ${f.ultimate.name}</span>
-          <span>HP ${f.stats.hp} · DMG ${Math.round(f.stats.dmg * 100)}%</span>
+          <span>${unlocked ? `HP ${f.stats.hp} · DMG ${Math.round(f.stats.dmg * 100)}%` : "Defeat Canon Boss or Train at Dojo (120 XP)"}</span>
         `;
         tile.onclick = () => {
+          if (!unlocked) {
+            SFX.block();
+            showCallout(`LOCKED! Beat ${char.anime} Timeline Boss or spend 120 XP in Dojo`, "#ff3b6b");
+            return;
+          }
           if (browserTarget === "p1") p1FormIdx = idx;
           else p2FormIdx = idx;
           SFX.uiClick();
@@ -242,9 +272,47 @@ export async function initGame() {
       return;
     }
 
-    // CHARACTER MODE: Unique Base Characters Only (Matches name, universe, any form name, or any signature move)
+    // STEP 1: ANIME UNIVERSE CARDS (Unless the user typed a direct search query!)
+    if (browserStep === "anime" && !q) {
+      $("fighterModalEyebrow").textContent = "STEP 1: PICK AN ANIME TO SEE ONLY ITS CHARACTERS";
+      $("fighterModalTitle").textContent = browserTarget === "p1" ? "CHOOSE P1 ANIME" : "CHOOSE P2 ANIME";
+      $("btnBackToAnimes").classList.add("hidden");
+      $("fighterCount").textContent = `${profile.unlockedChars.length} of ${ALL_CHARACTER_LIST.length} characters unlocked across ${ANIME_LIST.length} animes`;
+
+      for (const anime of ANIME_LIST) {
+        const chars = ALL_CHARACTER_LIST.filter((c) => c.anime === anime);
+        const owned = chars.filter((c) => isCharUnlocked(c)).length;
+        const tile = document.createElement("button");
+        tile.className = "anime-tile";
+        tile.innerHTML = `
+          <span class="tier-pill ${owned > 1 ? "ok" : ""}">${owned} / ${chars.length} UNLOCKED</span>
+          <strong>${anime.toUpperCase()}</strong>
+          <span>Tap to browse ${anime} fighters</span>
+        `;
+        tile.onclick = () => {
+          selectedAnime = anime;
+          browserStep = "character";
+          browserLimit = 60;
+          SFX.uiClick();
+          renderBrowser();
+        };
+        grid.appendChild(tile);
+      }
+      return;
+    }
+
+    // STEP 2: CHARACTERS INSIDE CHOSEN ANIME (OR GLOBAL SEARCH RESULTS)
+    $("fighterModalEyebrow").textContent = selectedAnime
+      ? `${selectedAnime.toUpperCase()} ROSTER (UNLOCKED FIRST)`
+      : "GLOBAL SEARCH RESULTS";
+    $("fighterModalTitle").textContent = selectedAnime
+      ? `${selectedAnime.toUpperCase()} FIGHTERS`
+      : "SEARCH RESULTS";
+    $("btnBackToAnimes").classList.remove("hidden");
+
     const filtered = ALL_CHARACTER_LIST.filter((c) => {
-      if (browserUniverse !== "ALL" && c.anime !== browserUniverse) return false;
+      if (selectedAnime && !q && c.anime !== selectedAnime) return false;
+      if (selectedAnime && q && c.anime !== selectedAnime) return false;
       if (!q) return true;
       if (c.displayName.toLowerCase().includes(q) || c.anime.toLowerCase().includes(q)) return true;
       return c.forms.some((f) =>
@@ -252,27 +320,29 @@ export async function initGame() {
         f.special.name.toLowerCase().includes(q) ||
         f.ultimate.name.toLowerCase().includes(q)
       );
-    });
+    }).sort((a, b) => Number(isCharUnlocked(b)) - Number(isCharUnlocked(a)) || a.num - b.num);
 
-    $("fighterCount").textContent = `Showing ${Math.min(browserLimit, filtered.length)} of ${filtered.length} characters (All 751 forms grouped inside)`;
+    const ownedInList = filtered.filter((c) => isCharUnlocked(c)).length;
+    $("fighterCount").textContent = `${ownedInList} unlocked of ${filtered.length} characters (Locked fighters cannot be used in AI or Online)`;
 
-    const slice = filtered.slice(0, browserLimit);
-    for (const c of slice) {
+    for (const c of filtered.slice(0, browserLimit)) {
+      const unlocked = isCharUnlocked(c);
+      const unlockedForms = c.forms.filter((_, idx) => isFormUnlocked(c, idx)).length;
       const f0 = c.forms[0];
-      const hasReality = c.forms.some((f) => f.realityBend);
-      const hasWild = c.forms.some((f) => f.control === "uncontrolled");
-      const badgeClass = hasReality || c.tier >= 3 ? "god" : hasWild ? "wild" : "";
-      const formLabel = c.forms.length > 1 ? `${c.forms.length} FORMS` : CLASSES[c.classId].name.toUpperCase();
-
       const tile = document.createElement("button");
-      tile.className = "fighter-tile";
+      tile.className = "fighter-tile" + (unlocked ? "" : " locked");
       tile.innerHTML = `
-        <span class="tier-pill ${badgeClass}">#${c.num} · ${formLabel}</span>
+        <span class="tier-pill ${unlocked ? "ok" : "lock"}">${unlocked ? `UNLOCKED · ${unlockedForms}/${c.forms.length} FORMS` : "🔒 LOCKED"}</span>
         <strong>${c.displayName}</strong>
-        <span>${c.anime}</span>
+        <span>${c.anime} · ${CLASSES[c.classId].name}</span>
         <span>⚡ ${f0.special.name} · ★ ${f0.ultimate.name}</span>
       `;
       tile.onclick = () => {
+        if (!unlocked) {
+          SFX.block();
+          showCallout(`LOCKED! Beat ${c.anime} Timeline or recruit ${c.displayName} in Dojo (100 XP)`, "#ff3b6b");
+          return;
+        }
         if (browserTarget === "p1") { p1Id = c.id; p1FormIdx = 0; }
         else { p2Id = c.id; p2FormIdx = 0; }
         SFX.uiClick();
@@ -285,30 +355,205 @@ export async function initGame() {
     $("btnLoadMoreFighters").classList.toggle("hidden", filtered.length <= browserLimit);
   }
 
+  // --- DOJO TRAINING & XP UNLOCK MODAL ---
+  function openDojoModal() {
+    $("dojoSearch").value = "";
+    renderDojoModal();
+    setOverlay("dojoModal");
+  }
+
+  function renderDojoModal() {
+    const xp = profile.trainingXp || 0;
+    const p1 = FIGHTERS[p1Id];
+    $("dojoXpBanner").textContent = `YOUR TRAINING XP: ${xp} XP · ACTIVE FIGHTER: ${p1.displayName.toUpperCase()}`;
+    $("dojoTabForms").classList.toggle("gold-btn", dojoTab === "forms");
+    $("dojoTabChars").classList.toggle("gold-btn", dojoTab === "chars");
+
+    const q = $("dojoSearch").value.trim().toLowerCase();
+    const grid = $("dojoGrid");
+    grid.innerHTML = "";
+
+    if (dojoTab === "forms") {
+      // Show all locked forms of ALL unlocked characters (prioritizing P1 first)
+      const candidates = [];
+      for (const c of ALL_CHARACTER_LIST) {
+        if (!isCharUnlocked(c)) continue;
+        c.forms.forEach((f, idx) => {
+          if (idx === 0 || isFormUnlocked(c, idx)) return;
+          if (q && !f.name.toLowerCase().includes(q) && !c.displayName.toLowerCase().includes(q)) return;
+          candidates.push({ c, f, idx, isP1: c.id === p1Id });
+        });
+      }
+      candidates.sort((a, b) => Number(b.isP1) - Number(a.isP1));
+      $("dojoHint").textContent = candidates.length
+        ? `Train to unlock locked forms (${COST_UNLOCK_FORM} XP each). Showing ${Math.min(40, candidates.length)} of ${candidates.length} locked forms.`
+        : "Every form for your unlocked characters is already mastered! Switch to Recruit Fighters.";
+
+      for (const { c, f, idx } of candidates.slice(0, 40)) {
+        const canBuy = xp >= COST_UNLOCK_FORM;
+        const tile = document.createElement("button");
+        tile.className = "fighter-tile";
+        tile.style.borderColor = canBuy ? "#3dff8b88" : "#ffffff22";
+        tile.innerHTML = `
+          <span class="tier-pill ${canBuy ? "ok" : "lock"}">${COST_UNLOCK_FORM} XP</span>
+          <strong>${f.name}</strong>
+          <span>${c.displayName} (${c.anime})</span>
+          <span>⚡ ${f.special.name} · ★ ${f.ultimate.name}</span>
+        `;
+        tile.onclick = () => {
+          if (profile.trainingXp < COST_UNLOCK_FORM) {
+            SFX.block();
+            showCallout(`NEED ${COST_UNLOCK_FORM} XP! TAP SPARRING MATCH TO TRAIN!`, "#ff5577");
+            return;
+          }
+          profile.trainingXp -= COST_UNLOCK_FORM;
+          grantUnlocks({ forms: [f.name] });
+          if (c.id === p1Id) p1FormIdx = idx;
+          SFX.transform();
+          showCallout(`MASTERED: ${f.name.toUpperCase()}!`, "#3dff8b");
+          net.syncCloudSave().catch(() => {});
+          refreshMenuUI();
+          renderDojoModal();
+        };
+        grid.appendChild(tile);
+      }
+    } else {
+      // Recruit ANY locked character across all 13 animes for 100 XP
+      const lockedChars = ALL_CHARACTER_LIST.filter((c) => {
+        if (isCharUnlocked(c)) return false;
+        if (!q) return true;
+        return c.displayName.toLowerCase().includes(q) || c.anime.toLowerCase().includes(q);
+      });
+      $("dojoHint").textContent = `Recruit any locked fighter (${COST_UNLOCK_CHAR} XP each). Showing ${Math.min(48, lockedChars.length)} of ${lockedChars.length} locked fighters.`;
+
+      for (const c of lockedChars.slice(0, 48)) {
+        const canBuy = xp >= COST_UNLOCK_CHAR;
+        const tile = document.createElement("button");
+        tile.className = "fighter-tile";
+        tile.style.borderColor = canBuy ? "#00eaff88" : "#ffffff22";
+        tile.innerHTML = `
+          <span class="tier-pill ${canBuy ? "ok" : "lock"}">${COST_UNLOCK_CHAR} XP</span>
+          <strong>${c.displayName}</strong>
+          <span>${c.anime} · ${c.forms.length} Form(s)</span>
+          <span>⚡ ${c.forms[0].special.name}</span>
+        `;
+        tile.onclick = () => {
+          if (profile.trainingXp < COST_UNLOCK_CHAR) {
+            SFX.block();
+            showCallout(`NEED ${COST_UNLOCK_CHAR} XP! SPAR IN DOJO TO EARN XP!`, "#ff5577");
+            return;
+          }
+          profile.trainingXp -= COST_UNLOCK_CHAR;
+          grantUnlocks({ chars: [c.displayName] });
+          SFX.transform();
+          showCallout(`RECRUITED: ${c.displayName.toUpperCase()}!`, "#00eaff");
+          net.syncCloudSave().catch(() => {});
+          refreshMenuUI();
+          renderDojoModal();
+        };
+        grid.appendChild(tile);
+      }
+    }
+  }
+
+  function startDojoSparring() {
+    if (!validateUnlockedSelection("p1")) return;
+    gameType = "dojoSpar";
+    arenaIdx = 0;
+    engine.buildArena(0);
+    const unlockedWeps = getUnlockedWeaponList();
+    const wepId = equippedWeaponIdx >= 0 ? unlockedWeps[equippedWeaponIdx] : null;
+    sim.p1.setLoadout(p1Id, p1FormIdx, wepId);
+
+    // Random sparring partner from the same anime or multiverse
+    const pool = ALL_CHARACTER_LIST;
+    const sparChar = pool[Math.floor(Math.random() * pool.length)];
+    sim.p2.setLoadout(sparChar.id, 0, null);
+    $("modeBadge").textContent = "DOJO TRAINING";
+    startMatchFlow("fight");
+  }
+
+  // --- CANON TIMELINE STORY MODAL ---
+  function renderTimelineModal() {
+    const tabWrap = $("timelineTabs");
+    const uniqueAnimes = ["ALL", ...new Set(TIMELINE_ARCS.map((a) => a.anime))];
+    tabWrap.innerHTML = "";
+    for (const ani of uniqueAnimes) {
+      const b = document.createElement("button");
+      b.className = "uni-tab" + (timelineFilter === ani ? " active" : "");
+      b.textContent = ani;
+      b.onclick = () => { timelineFilter = ani; renderTimelineModal(); };
+      tabWrap.appendChild(b);
+    }
+
+    const listWrap = $("storyList");
+    listWrap.innerHTML = "";
+    const arcs = TIMELINE_ARCS.filter((a) => timelineFilter === "ALL" || a.anime === timelineFilter);
+
+    for (const arc of arcs) {
+      const cleared = profile.completedArcs.includes(arc.id);
+      const unlocked = !arc.requires || profile.completedArcs.includes(arc.requires);
+      const wep = arc.rewardWeapon ? LEGENDARY_WEAPONS[arc.rewardWeapon] : null;
+      const card = document.createElement("div");
+      card.className = "story-card" + (!unlocked ? " locked" : cleared ? " cleared" : "");
+      card.innerHTML = `
+        <strong>[${arc.anime}] ${arc.title} ${cleared ? "✓" : !unlocked ? "🔒" : ""}</strong>
+        <p>NPC: ${arc.npcName} → Boss: <b>${arc.enemyName}</b> (+${arc.minionCount} ${arc.minionName}s)</p>
+        <p style="color:#ffd34d">Unlocks: ${(arc.unlockForms || []).slice(0, 2).join(", ")}${arc.unlockForms?.length > 2 ? "..." : ""} ${wep ? `· ⚔ ${wep.name}` : ""} · +${arc.rewardXp} XP</p>
+      `;
+      if (unlocked) {
+        const b = document.createElement("button");
+        b.textContent = cleared ? "REPLAY ARC IN 3D CITY" : "ENTER 3D CITY FOR TASK";
+        b.style.marginTop = "6px";
+        b.onclick = () => enterLivingCity(arc);
+        card.appendChild(b);
+      }
+      listWrap.appendChild(card);
+    }
+  }
+
+  function enterLivingCity(arc = null) {
+    if (!validateUnlockedSelection("p1")) return;
+    unlockAudio();
+    activeArc = arc;
+    gameType = "story";
+    mode = "city";
+    setOverlay(null);
+    setOnlineHudVisible(false);
+    setHudMode(true);
+    const p1Spec = FIGHTERS[p1Id];
+    city.enterCity(arc, p1Spec?.forms[p1FormIdx]?.color || 0x00eaff);
+  }
+
   // --- Menu Pickers & Account Pill ---
   function getUnlockedWeaponList() {
     return profile.unlockedWeapons.filter((id) => Boolean(LEGENDARY_WEAPONS[id]));
   }
 
   function refreshMenuUI() {
-    const f1 = FIGHTERS[p1Id] || ALL_CHARACTER_LIST[0];
+    // Safety fallback if a selected char/form became locked after account switch
+    if (!isCharUnlocked(FIGHTERS[p1Id])) { p1Id = findFighterId("Monkey D. Luffy"); p1FormIdx = 0; }
+    if (!isFormUnlocked(FIGHTERS[p1Id], p1FormIdx)) p1FormIdx = 0;
+    if (!isCharUnlocked(FIGHTERS[p2Id])) { p2Id = findFighterId("Son Goku"); p2FormIdx = 0; }
+    if (!isFormUnlocked(FIGHTERS[p2Id], p2FormIdx)) p2FormIdx = 0;
+
+    const f1 = FIGHTERS[p1Id];
     const form1 = f1.forms[p1FormIdx] || f1.forms[0];
-    const f2 = FIGHTERS[p2Id] || ALL_CHARACTER_LIST[1];
+    const f2 = FIGHTERS[p2Id];
     const form2 = f2.forms[p2FormIdx] || f2.forms[0];
     const unlockedWeps = getUnlockedWeaponList();
     const wepId = equippedWeaponIdx >= 0 ? unlockedWeps[equippedWeaponIdx] : null;
     const wep = wepId ? LEGENDARY_WEAPONS[wepId] : null;
 
-    $("pickP1").textContent = `🔍 ${f1.displayName}`;
-    $("pickP1Form").textContent = f1.forms.length > 1
-      ? `FORMS (${p1FormIdx + 1}/${f1.forms.length}): ${form1.name}`
-      : `FORM: ${form1.name}`;
-    $("pickWeapon").textContent = wep ? `WEAPON: ${wep.name}` : `WEAPON: NONE (${unlockedWeps.length}/14 STORY)`;
+    const f1UnlockedCnt = f1.forms.filter((_, idx) => isFormUnlocked(f1, idx)).length;
+    const f2UnlockedCnt = f2.forms.filter((_, idx) => isFormUnlocked(f2, idx)).length;
+
+    $("pickP1").textContent = `🔍 ${f1.displayName} (${f1.anime})`;
+    $("pickP1Form").textContent = `FORMS (${f1UnlockedCnt}/${f1.forms.length} UNLOCKED): ${form1.name}`;
+    $("pickWeapon").textContent = wep ? `WEAPON: ${wep.name}` : `WEAPON: NONE (${unlockedWeps.length}/14)`;
     $("pickArena").textContent = ARENAS[arenaIdx].name;
-    $("pickP2").textContent = `🔍 ${f2.displayName}`;
-    $("pickP2Form").textContent = f2.forms.length > 1
-      ? `FORMS (${p2FormIdx + 1}/${f2.forms.length}): ${form2.name}`
-      : `FORM: ${form2.name}`;
+    $("pickP2").textContent = `🔍 ${f2.displayName} (${f2.anime})`;
+    $("pickP2Form").textContent = `FORMS (${f2UnlockedCnt}/${f2.forms.length} UNLOCKED): ${form2.name}`;
 
     const extra1 = form1.realityBend ? " · ★ REALITY BEND" : form1.control === "uncontrolled" ? " · ⚠ UNCONTROLLED" : "";
     $("fighterMeta").textContent = `⚡ ${form1.special.name} | ★ ${form1.ultimate.name} | Weak: ${WEAKNESS_TAGS[f1.weakTo]}${extra1}`;
@@ -317,8 +562,8 @@ export async function initGame() {
 
     const loggedIn = profile.username && profile.username !== "GUEST";
     $("accountPill").textContent = loggedIn
-      ? `${profile.username.toUpperCase()} · ${profile.rankTitle} (${profile.elo} ELO)`
-      : `GUEST · CH ${profile.storyChapter}/14 · OFFLINE SAVE`;
+      ? `${profile.username.toUpperCase()} · ${profile.elo} ELO · ${profile.trainingXp} XP · ${profile.unlockedChars.length} FIGHTERS`
+      : `GUEST · ${profile.unlockedChars.length} FIGHTERS · ${profile.completedArcs.length}/16 ARCS · ${profile.trainingXp} XP`;
 
     sim.p1.setLoadout(f1.id, p1FormIdx, wepId);
     sim.p2.setLoadout(f2.id, p2FormIdx, null);
@@ -366,45 +611,7 @@ export async function initGame() {
     }
   }
 
-  // --- 3D Open-City Story Campaign ---
-  function renderStoryList() {
-    const wrap = $("storyList");
-    wrap.innerHTML = "";
-    for (const ch of STORY_CHAPTERS) {
-      const unlocked = ch.chapter <= profile.storyChapter;
-      const cleared = profile.completedChapters.includes(String(ch.chapter));
-      const wep = LEGENDARY_WEAPONS[ch.rewardWeapon];
-      const card = document.createElement("div");
-      card.className = "story-card" + (!unlocked ? " locked" : cleared ? " cleared" : "");
-      card.innerHTML = `
-        <strong>${ch.title} ${cleared ? "✓" : !unlocked ? "🔒" : ""}</strong>
-        <p>NPC: ${ch.npcName} → Boss: <b>${ch.enemyName}</b> (+${ch.minionCount} ${ch.minionName}s)</p>
-        <p style="color:#ffd34d">Dropped Relic: ${wep ? wep.name : "Relic"}</p>
-      `;
-      if (unlocked) {
-        const b = document.createElement("button");
-        b.textContent = cleared ? "REPLAY IN 3D TOWN" : "ENTER 3D TOWN";
-        b.style.marginTop = "6px";
-        b.onclick = () => launchCityChapter(ch);
-        card.appendChild(b);
-      }
-      wrap.appendChild(card);
-    }
-  }
-
-  function launchCityChapter(ch) {
-    unlockAudio();
-    activeStoryChapter = ch;
-    gameType = "story";
-    mode = "city";
-    setOverlay(null);
-    setOnlineHudVisible(false);
-    setHudMode(true);
-    const p1Spec = FIGHTERS[p1Id] || ALL_CHARACTER_LIST[0];
-    city.enterChapter(ch, p1Spec.forms[p1FormIdx]?.color || 0x00eaff);
-  }
-
-  // --- Fighting Match Flow ---
+  // --- Match Flow ---
   function setOnlineHudVisible(show) {
     $("btnMic").classList.toggle("hidden", !show);
     $("btnSpeaker").classList.toggle("hidden", !show);
@@ -432,7 +639,7 @@ export async function initGame() {
     if (mode === "onlineHost") {
       net.sendWS({ type: "MATCH_EVENT", data: { kind: "roundStart", round, wins1, wins2, first } });
     }
-    const banner = gameType === "survival" ? `WAVE ${survivalWave}` : gameType === "training" ? "TRAINING DOJO" : `ROUND ${round}`;
+    const banner = gameType === "survival" ? `WAVE ${survivalWave}` : gameType === "training" ? "PRACTICE DOJO" : gameType === "dojoSpar" ? "DOJO SPARRING" : `ROUND ${round}`;
     announce(banner, 800);
     setTimeout(() => {
       if (["fight", "onlineHost", "onlineGuest"].includes(mode)) announce("FIGHT!", 650);
@@ -446,9 +653,29 @@ export async function initGame() {
     sim.slowMo = 45;
     SFX.ko();
 
+    if (gameType === "dojoSpar") {
+      const won = sim.p1.hp > sim.p2.hp;
+      const earned = won ? 80 : 30;
+      grantUnlocks({ xp: earned });
+      net.syncCloudSave().catch(() => {});
+      announce(won ? "TRAINING COMPLETE!" : "GOOD EFFORT!", 1200);
+      setTimeout(() => {
+        mode = dojoReturnMode === "city" ? "city" : "menu";
+        if (dojoReturnMode === "city") {
+          setHudMode(true);
+          city.active = true;
+        }
+        refreshMenuUI();
+        openDojoModal();
+        showCallout(`+${earned} TRAINING XP EARNED!`, "#3dff8b");
+      }, 1500);
+      return;
+    }
+
     if (gameType === "survival") {
       if (sim.p1.hp > 0) {
         announce("WAVE CLEARED!", 1300);
+        grantUnlocks({ xp: 25 });
         if (survivalWave > profile.bestWave) {
           profile.bestWave = survivalWave;
           saveProfileLocal();
@@ -465,7 +692,7 @@ export async function initGame() {
         }, 1750);
       } else {
         announce("K.O.!", 1300);
-        setTimeout(() => showGameOver("SURVIVAL ENDED", `REACHED WAVE ${survivalWave}`, `Best Wave: ${profile.bestWave}`), 1800);
+        setTimeout(() => showGameOver("SURVIVAL ENDED", `REACHED WAVE ${survivalWave}`, `Best Wave: ${profile.bestWave} · +XP saved!`), 1800);
       }
       return;
     }
@@ -479,7 +706,7 @@ export async function initGame() {
     setTimeout(async () => {
       if (wins1 >= 2 || wins2 >= 2) {
         const p1Won = wins1 >= 2;
-        if (gameType === "story" && activeStoryChapter && p1Won) {
+        if (gameType === "story" && activeArc && p1Won) {
           mode = "city";
           setHudMode(true);
           city.spawnGuardedLootAfterBoss();
@@ -488,13 +715,15 @@ export async function initGame() {
 
         mode = "over";
         const winText = (p1Won ? sim.p1.spec.name : sim.p2.spec.name) + " WINS";
+        if (p1Won && (gameType === "ai" || wasHost)) grantUnlocks({ xp: 35 });
+
         if (wasHost) {
           net.sendWS({ type: "MATCH_EVENT", data: { kind: "gameOver", winText, wins1, wins2 } });
           await net.reportMatchResult({ won: p1Won, opponent: net.opponentName, fighter: sim.p1.spec.id, mode: "online" });
         } else if (gameType === "ai" || gameType === "story") {
           await net.reportMatchResult({ won: p1Won, opponent: sim.p2.spec.name, fighter: sim.p1.spec.id, mode: gameType });
         }
-        showGameOver("MATCH COMPLETE", winText, "");
+        showGameOver("MATCH COMPLETE", winText, p1Won ? "+35 Training XP earned!" : "");
       } else {
         round++;
         startRound(wasHost ? "onlineHost" : "fight", false);
@@ -525,8 +754,8 @@ export async function initGame() {
 
     $("energy1").style.width = f1.energy + "%"; $("energy1").classList.toggle("maxed", f1.energy >= 100);
     $("energy2").style.width = f2.energy + "%"; $("energy2").classList.toggle("maxed", f2.energy >= 100);
-    $("rounds1").textContent = gameType === "survival" ? `W${survivalWave}` : "◆ ".repeat(wins1) + "◇ ".repeat(2 - wins1);
-    $("rounds2").textContent = "◆ ".repeat(wins2) + "◇ ".repeat(2 - wins2);
+    $("rounds1").textContent = gameType === "survival" ? `W${survivalWave}` : gameType === "dojoSpar" ? "SPAR" : "◆ ".repeat(wins1) + "◇ ".repeat(2 - wins1);
+    $("rounds2").textContent = gameType === "dojoSpar" ? "SPAR" : "◆ ".repeat(wins2) + "◇ ".repeat(2 - wins2);
     $("timer").textContent = gameType === "training" ? "∞" : timer;
 
     $("control1Badge").classList.toggle("hidden", f1.form.control === "full" && !f1.form.realityBend);
@@ -567,7 +796,8 @@ export async function initGame() {
     frame++;
 
     if (mode === "city") {
-      if (!$("npcDialogue").classList.contains("active")) {
+      const modalBlocking = $("npcDialogue").classList.contains("active") || $("dojoModal").classList.contains("active") || $("storyModal").classList.contains("active");
+      if (!modalBlocking) {
         const in1 = readInput(cfg.p1Keys, 0);
         city.step({
           left: in1.left, right: in1.right,
@@ -604,7 +834,7 @@ export async function initGame() {
       } else if (gameType === "local") {
         in2 = readInput(DEFAULT_P2_KEYS, 1);
       } else {
-        const diffScale = cfg.difficulty + (gameType === "story" ? (activeStoryChapter?.chapter || 1) * 0.08 : gameType === "survival" ? survivalWave * 0.1 : 0);
+        const diffScale = cfg.difficulty + (gameType === "story" ? (activeArc?.order || 1) * 0.14 : gameType === "survival" ? survivalWave * 0.1 : 0);
         in2 = sim.computeAI(diffScale, gameType === "training");
       }
 
@@ -706,8 +936,10 @@ export async function initGame() {
       startRound("onlineGuest", ev.first);
     } else if (ev.kind === "gameOver") {
       wins1 = ev.wins1; wins2 = ev.wins2; mode = "over";
-      net.reportMatchResult({ won: wins2 >= 2, opponent: net.opponentName, fighter: sim.p2.spec.id, mode: "online" });
-      showGameOver("ONLINE MATCH COMPLETE", ev.winText, "");
+      const guestWon = wins2 >= 2;
+      if (guestWon) grantUnlocks({ xp: 35 });
+      net.reportMatchResult({ won: guestWon, opponent: net.opponentName, fighter: sim.p2.spec.id, mode: "online" });
+      showGameOver("ONLINE MATCH COMPLETE", ev.winText, guestWon ? "+35 Training XP!" : "");
     }
   });
 
@@ -760,38 +992,65 @@ export async function initGame() {
   }
 
   // --- Button Wiring ---
-  $("pickP1").onclick = () => openFighterBrowser("p1");
-  $("pickP2").onclick = () => openFighterBrowser("p2");
-  $("pickP1Form").onclick = () => openFormSelector("p1");
-  $("pickP2Form").onclick = () => openFormSelector("p2");
-  $("fighterSearch").oninput = () => { browserLimit = 48; renderBrowserGrid(); };
-  $("btnLoadMoreFighters").onclick = () => { browserLimit += 48; renderBrowserGrid(); };
+  $("pickP1").onclick = () => openAnimeFirstPicker("p1");
+  $("pickP2").onclick = () => openAnimeFirstPicker("p2");
+  $("pickP1Form").onclick = () => openFormPicker("p1");
+  $("pickP2Form").onclick = () => openFormPicker("p2");
+  $("btnBackToAnimes").onclick = () => { browserStep = "anime"; selectedAnime = null; $("fighterSearch").value = ""; renderBrowser(); };
+  $("fighterSearch").oninput = () => { browserLimit = 60; renderBrowser(); };
+  $("btnLoadMoreFighters").onclick = () => { browserLimit += 60; renderBrowser(); };
   $("closeFighterModal").onclick = () => setOverlay("menu");
 
   $("pickWeapon").onclick = () => {
     const list = getUnlockedWeaponList();
-    if (!list.length) { showCallout("BEAT 3D CITY STORY CHAPTERS TO UNLOCK WEAPONS!", "#ffd34d"); return; }
+    if (!list.length) { showCallout("BEAT 3D CITY TIMELINE ARCS TO UNLOCK WEAPONS!", "#ffd34d"); return; }
     equippedWeaponIdx = equippedWeaponIdx >= list.length - 1 ? -1 : equippedWeaponIdx + 1;
     SFX.uiClick(); refreshMenuUI();
   };
   $("pickArena").onclick = () => { arenaIdx = (arenaIdx + 1) % ARENAS.length; engine.buildArena(arenaIdx); SFX.uiClick(); refreshMenuUI(); };
 
-  $("openStory").onclick = () => { renderStoryList(); setOverlay("storyModal"); };
-  $("closeStory").onclick = () => setOverlay("menu");
-  $("cityPromptBtn").onclick = () => city.talkToNPC();
+  // City, Timeline & Dojo Buttons
+  $("openStory").onclick = () => { renderTimelineModal(); setOverlay("storyModal"); };
+  $("btnCityTimeline").onclick = () => { renderTimelineModal(); setOverlay("storyModal"); };
+  $("btnFreeRoamCity").onclick = () => enterLivingCity(null);
+  $("closeStory").onclick = () => setOverlay(mode === "city" ? null : "menu");
+  $("cityPromptBtn").onclick = () => city.interactNearbyNPC();
   $("btnNpcClose").onclick = () => setOverlay(null);
   $("btnExitCity").onclick = () => { city.active = false; setHudMode(false); mode = "menu"; setOverlay("menu"); };
 
-  $("startAI").onclick = () => { gameType = "ai"; $("modeBadge").textContent = "VS AI"; refreshMenuUI(); startMatchFlow("fight"); };
-  $("startLocal").onclick = () => { gameType = "local"; $("modeBadge").textContent = "2P LOCAL"; refreshMenuUI(); startMatchFlow("fight"); };
-  $("startTraining").onclick = () => { gameType = "training"; $("modeBadge").textContent = "TRAINING"; refreshMenuUI(); startMatchFlow("fight"); };
+  $("openDojoMenu").onclick = () => { dojoReturnMode = "menu"; openDojoModal(); };
+  $("btnStoryDojo").onclick = () => { dojoReturnMode = mode === "city" ? "city" : "menu"; openDojoModal(); };
+  $("btnDojoSpar").onclick = startDojoSparring;
+  $("dojoTabForms").onclick = () => { dojoTab = "forms"; renderDojoModal(); };
+  $("dojoTabChars").onclick = () => { dojoTab = "chars"; renderDojoModal(); };
+  $("dojoSearch").oninput = renderDojoModal;
+  $("closeDojo").onclick = () => setOverlay(dojoReturnMode === "city" ? null : "menu");
+
+  // Strict Unlock Checks on VS AI, Local, Survival & Practice
+  $("startAI").onclick = () => {
+    if (!validateUnlockedSelection("p1") || !validateUnlockedSelection("p2")) return;
+    gameType = "ai"; $("modeBadge").textContent = "VS AI"; refreshMenuUI(); startMatchFlow("fight");
+  };
+  $("startLocal").onclick = () => {
+    if (!validateUnlockedSelection("p1") || !validateUnlockedSelection("p2")) return;
+    gameType = "local"; $("modeBadge").textContent = "2P LOCAL"; refreshMenuUI(); startMatchFlow("fight");
+  };
+  $("startTraining").onclick = () => {
+    if (!validateUnlockedSelection("p1")) return;
+    gameType = "training"; $("modeBadge").textContent = "PRACTICE"; refreshMenuUI(); startMatchFlow("fight");
+  };
   $("startSurvival").onclick = () => {
+    if (!validateUnlockedSelection("p1")) return;
     gameType = "survival"; survivalWave = 1; $("modeBadge").textContent = "SURVIVAL W1";
     refreshMenuUI(); startMatchFlow("fight");
   };
 
-  // Online, Mic, Chat, Account, Leaderboard
-  $("openOnline").onclick = () => { setOverlay("onlineModal"); if (cfg.serverUrl) checkServerBadge(); };
+  // Online Rooms (Strictly Requires Unlocked Fighter & Form!)
+  $("openOnline").onclick = () => {
+    if (!validateUnlockedSelection("p1")) return;
+    setOverlay("onlineModal");
+    if (cfg.serverUrl) checkServerBadge();
+  };
   $("closeOnline").onclick = () => { net.leaveRoom(); setOverlay("menu"); };
   async function checkServerBadge() {
     $("serverHealth").textContent = "Checking Render server...";
@@ -802,6 +1061,7 @@ export async function initGame() {
   }
   $("saveServerUrl").onclick = () => { net.setServerUrl($("serverUrlInput").value); checkServerBadge(); };
   $("btnCreateRoom").onclick = async () => {
+    if (!validateUnlockedSelection("p1")) return;
     try {
       net.setServerUrl($("serverUrlInput").value);
       const wep = equippedWeaponIdx >= 0 ? getUnlockedWeaponList()[equippedWeaponIdx] : null;
@@ -809,6 +1069,7 @@ export async function initGame() {
     } catch (e) { $("onlineStatus").textContent = e.message; }
   };
   $("btnJoinRoom").onclick = async () => {
+    if (!validateUnlockedSelection("p1")) return;
     try {
       net.setServerUrl($("serverUrlInput").value);
       const wep = equippedWeaponIdx >= 0 ? getUnlockedWeaponList()[equippedWeaponIdx] : null;
@@ -833,6 +1094,7 @@ export async function initGame() {
     if (txt) { net.sendChat(txt); $("chatInput").value = ""; }
   };
 
+  // Account & Leaderboard
   function refreshAccountModal() {
     const loggedIn = Boolean(net.token && profile.username !== "GUEST");
     $("authFormWrap").classList.toggle("hidden", loggedIn);
@@ -840,8 +1102,8 @@ export async function initGame() {
     if (loggedIn) {
       $("profileCard").innerHTML = `
         <strong>${profile.username.toUpperCase()}</strong> · <span style="color:#ffd34d">${profile.rankTitle}</span><br>
-        ELO: <b>${profile.elo}</b> | Record: <b>${profile.wins}W - ${profile.losses}L</b><br>
-        Story Chapter: <b>${profile.storyChapter}/14</b> | Legendary Weapons: <b>${profile.unlockedWeapons.length}/14</b>
+        ELO: <b>${profile.elo}</b> | Record: <b>${profile.wins}W - ${profile.losses}L</b> | Training XP: <b>${profile.trainingXp}</b><br>
+        Fighters Unlocked: <b>${profile.unlockedChars.length}/${ALL_CHARACTER_LIST.length}</b> | Forms: <b>${profile.unlockedForms.length}</b> | Arcs: <b>${profile.completedArcs.length}/16</b>
       `;
     }
   }
@@ -905,7 +1167,7 @@ export async function initGame() {
   $("rematch").onclick = () => {
     if (net.role === "host") startMatchFlow("onlineHost");
     else if (net.role === "guest") { net.sendWS({ type: "REMATCH_REQ" }); showCallout("REMATCH REQUESTED", "#00eaff"); }
-    else if (gameType === "story" && activeStoryChapter) launchCityChapter(activeStoryChapter);
+    else if (gameType === "story" && activeArc) enterLivingCity(activeArc);
     else startMatchFlow("fight");
   };
   $("mainMenu").onclick = () => { net.leaveRoom(); city.active = false; setHudMode(false); setOnlineHudVisible(false); mode = "menu"; setOverlay("menu"); };
