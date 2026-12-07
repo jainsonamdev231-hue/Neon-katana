@@ -1,6 +1,6 @@
 {
   "app": "SHADOW WARFARE // ANIME ECLIPSE",
-  "version": "3.0.0-multiverse",
+  "version": "3.1.0-characters-moves",
   "minRamGB": 4,
   "strictOrder": true,
   "layers": [
@@ -17,7 +17,7 @@
       "file": "./data/roster.js",
       "required": true,
       "dependsOn": ["config"],
-      "description": "751 fighters & forms, classes, weaknesses, 14 story weapons, 14 city chapters"
+      "description": "Grouped anime characters, all 751 forms, authentic signature moves, 14 story chapters"
     },
     {
       "layer": 3,
@@ -65,7 +65,7 @@
       "file": "./js/main.js",
       "required": true,
       "dependsOn": ["config", "roster", "audio", "network", "engine3d", "combat", "cityStory"],
-      "description": "750-fighter browser, Open-City <-> Boss Duel controller, GOAT settings, main loop"
+      "description": "Grouped character search, 1-tap form picker, Open-City Story, GOAT settings, main loop"
     }
   ]
 }
